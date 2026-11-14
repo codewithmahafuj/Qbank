@@ -1,0 +1,356 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* ------------------------------------------------------------------ *
+ * Qbank — "Bosun" light workspace design system
+ * Cool paper-gray field · white cards · royal-blue primary · navy ink
+ * accent cards · full-chroma subject hues · semantic success/danger.
+ * Bilingual typography: Onest (Latin) + Noto Sans Bengali (Bangla).
+ * ------------------------------------------------------------------ */
+
+/* `static` keeps every token in the emitted CSS: subject hues and shadows
+ * are consumed at runtime via inline styles, which Tailwind cannot scan. */
+@theme static {
+  --font-sans: 'Onest', 'Noto Sans Bengali', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', sans-serif;
+  --font-display: 'Onest', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
+  --font-bangla: 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
+
+  /* Navy ink scale — headings, dark accent cards, deep text */
+  --color-ink-950: #0a0f1e;
+  --color-ink-900: #0f172a;
+  --color-ink-800: #1e293b;
+  --color-ink-700: #334155;
+  --color-ink-600: #475569;
+  --color-ink-500: #64748b;
+
+  /* Royal-blue dominant family */
+  --color-brand-700: #1e40af;
+  --color-brand-600: #1d4ed8;
+  --color-brand-500: #2563eb;
+  --color-brand-400: #3b82f6;
+  --color-brand-300: #60a5fa;
+  --color-brand-100: #dbeafe;
+  --color-brand-50: #eff6ff;
+
+  /* Light paper surfaces */
+  --color-paper-50: #ffffff;
+  --color-paper-100: #f8fafc;
+  --color-paper-200: #f1f5f9;
+  --color-paper-300: #e2e8f0;
+  --color-paper-ink: #0f172a;
+  --color-paper-muted: #64748b;
+
+  /* Full-chroma accents */
+  --color-gold-500: #f59e0b;
+  --color-gold-400: #fbbf24;
+  --color-gold-600: #d97706;
+  --color-flag-red: #ef4444;
+  --color-success: #16a34a;
+  --color-warning: #f59e0b;
+  --color-info: #2563eb;
+
+  /* Subject hues — full chroma, separable on white by hue + luminance */
+  --color-subj-bangla: #db2777;
+  --color-subj-english: #2563eb;
+  --color-subj-literature: #7c3aed;
+  --color-subj-bangladesh: #16a34a;
+  --color-subj-international: #0891b2;
+  --color-subj-geography: #0d9488;
+  --color-subj-science: #d97706;
+  --color-subj-computer: #4f46e5;
+  --color-subj-math: #ea580c;
+  --color-subj-mental: #c026d3;
+  --color-subj-ethics: #65a30d;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.05);
+  --shadow-float: 0 4px 14px rgba(16, 24, 40, 0.07), 0 2px 5px rgba(16, 24, 40, 0.04);
+  --shadow-pop: 0 18px 44px -12px rgba(16, 24, 40, 0.22), 0 6px 16px rgba(16, 24, 40, 0.08);
+  --shadow-paper: var(--shadow-float);
+}
+
+/* shadcn-compatible semantic tokens (consumed by Animate UI components) */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 0.25rem);
+  --radius-sm: calc(var(--radius) - 0.5rem);
+  --radius-xl: calc(var(--radius) + 0.35rem);
+}
+
+:root {
+  --background: #f4f5f7;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f3f5;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f3f5;
+  --muted-foreground: #64748b;
+  --accent: #eff4ff;
+  --accent-foreground: #1d4ed8;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: #e6e8ec;
+  --input: #e6e8ec;
+  --ring: #2563eb;
+  --radius: 0.9rem;
+
+  color-scheme: light;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: 'kern', 'liga', 'calt';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  /* Bangla display headings use the Bengali sans (matches the clean look) */
+  :root[lang='bn'] .font-display {
+    font-family: var(--font-bangla);
+    letter-spacing: 0;
+  }
+
+  :root[lang='bn'] {
+    --font-display: 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    color: var(--foreground);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-brand-500) 22%, transparent);
+    color: var(--color-ink-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Themed scrollbars — the artifact's own visual language */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-paper-300) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 999px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--color-paper-300);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--color-brand-300);
+    background-clip: padding-box;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .font-bangla {
+    font-family: var(--font-bangla);
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  /* White flashcard / panel surface */
+  .paper {
+    background-color: var(--color-paper-50);
+    background-image: linear-gradient(180deg, #ffffff 0%, #fcfdfe 100%);
+    color: var(--color-paper-ink);
+    box-shadow: var(--shadow-float);
+  }
+
+  /* Light translucent surface for the fixed header */
+  .glass {
+    background: color-mix(in srgb, #ffffff 82%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+
+  /* White card with hairline border + soft shadow */
+  .card-soft {
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-card);
+  }
+
+  .brand-text {
+    background: linear-gradient(
+      100deg,
+      var(--color-brand-500),
+      var(--color-brand-600) 60%,
+      var(--color-brand-700)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .ring-focus {
+    outline: none;
+  }
+  .ring-focus:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* Ambient grain overlay — barely-there on light */
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.025;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .perspective-1200 {
+    perspective: 1200px;
+  }
+
+  /* Hide scrollbar (mobile pill-nav rail) while keeping it scrollable */
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Ambient motion ---------------------------------------------------- */
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(-6%, -4%, 0) scale(1.05);
+  }
+  50% {
+    transform: translate3d(6%, 4%, 0) scale(1.15);
+  }
+  100% {
+    transform: translate3d(-6%, -4%, 0) scale(1.05);
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brand-500) 45%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 14px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.animate-aurora {
+  animation: aurora-drift 26s ease-in-out infinite;
+}
+.animate-float-slow {
+  animation: float-slow 7s ease-in-out infinite;
+}
+.animate-pulse-ring {
+  animation: pulse-ring 2.4s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
