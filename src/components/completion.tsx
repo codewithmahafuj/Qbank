@@ -118,7 +118,7 @@ function StatTile({
   suffix?: string;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3.5 shadow-[var(--shadow-card)]">
+    <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3.5 shadow-(--shadow-card)">
       <span
         className="flex size-10 shrink-0 items-center justify-center rounded-lg"
         style={{ backgroundColor: `color-mix(in srgb, ${tone} 14%, transparent)`, color: tone }}
@@ -188,7 +188,7 @@ export function Completion() {
         initial={reduce ? false : { opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="overflow-hidden rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-float)] sm:p-7"
+        className="overflow-hidden rounded-3xl border border-border bg-card p-5 shadow-paper sm:p-7"
       >
         <div className="relative flex flex-col items-center overflow-hidden rounded-2xl bg-ink-900 px-6 py-8 text-center text-white">
           <div

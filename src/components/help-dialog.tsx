@@ -47,7 +47,7 @@ export function HelpDialog({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
             transition={{ type: 'spring', stiffness: 340, damping: 30 }}
-            className="relative w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-pop)] outline-none"
+            className="relative w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-(--shadow-pop) outline-none"
           >
             <h2 className="font-display text-xl font-bold text-foreground">
               {t('help.title')}

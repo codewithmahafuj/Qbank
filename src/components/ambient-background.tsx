@@ -12,7 +12,7 @@ export function AmbientBackground() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
-      <GradientBackground className="bg-gradient-to-tr from-paper-100 via-brand-50 to-paper-200 opacity-70" />
+      <GradientBackground className="bg-linear-to-tr from-paper-100 via-brand-50 to-paper-200 opacity-70" />
 
       {/* drifting soft light — genuinely different hues, low chroma on light */}
       <div
