@@ -97,6 +97,7 @@ export const bn: TranslationSchema = {
     shuffleHint: 'প্রয়োগ করার প্রতিবার ডেক এলোমেলো হবে।',
     close: 'বন্ধ',
     count: '{{count}} প্রশ্ন',
+    none: 'এই এডিশনে নেই',
   },
   quit: {
     title: 'এই সেশন ছেড়ে যাবেন?',

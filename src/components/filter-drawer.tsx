@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Check, ListChecks, Shuffle, X } from 'lucide-react';
+import { Check, ListChecks, Minus, Shuffle, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { getEdition } from '@/data/editions';
@@ -167,7 +167,9 @@ export function FilterDrawer({
 
             <div className="min-h-0 flex-1 overflow-y-auto px-3 py-1">
               <ul className="flex flex-col gap-1">
-                {present.map((subject) => {
+                {SUBJECTS.map((subject) => {
+                  const count = counts.get(subject.id) ?? 0;
+                  const available = count > 0;
                   const isOn = selected.has(subject.id);
                   const color = subjectColor(subject.id);
                   return (
@@ -175,12 +177,16 @@ export function FilterDrawer({
                       <button
                         type="button"
                         onClick={() => toggle(subject.id)}
+                        disabled={!available}
                         aria-pressed={isOn}
+                        title={pick(subject.label, lang)}
                         className={cn(
                           'ring-focus flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors',
+                          !available && 'cursor-not-allowed opacity-55',
                           isOn
                             ? 'border-transparent bg-paper-100'
-                            : 'border-transparent hover:bg-paper-100',
+                            : 'border-transparent',
+                          available && !isOn && 'hover:bg-paper-100',
                         )}
                         style={
                           isOn
@@ -199,27 +205,35 @@ export function FilterDrawer({
                         >
                           <SubjectIcon id={subject.id} className="size-5" />
                         </span>
-                        <span className="flex-1">
-                          <span className="block text-sm font-medium text-foreground">
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm leading-snug font-medium text-foreground">
                             {pick(subject.label, lang)}
                           </span>
-                          <span className="block text-xs text-muted-foreground">
-                            {t('filter.count', {
-                              count: fmtInt(counts.get(subject.id) ?? 0, lang),
-                            })}
+                          <span className="mt-0.5 block text-xs text-muted-foreground">
+                            {available
+                              ? t('filter.count', {
+                                  count: fmtInt(count, lang),
+                                })
+                              : t('filter.none')}
                           </span>
                         </span>
-                        <span
-                          className={cn(
-                            'flex size-6 shrink-0 items-center justify-center rounded-md border-2 transition-colors',
-                            isOn
-                              ? 'border-transparent text-white'
-                              : 'border-border text-transparent',
-                          )}
-                          style={isOn ? { backgroundColor: color } : undefined}
-                        >
-                          <Check className="size-4" strokeWidth={3} />
-                        </span>
+                        {available ? (
+                          <span
+                            className={cn(
+                              'flex size-6 shrink-0 items-center justify-center rounded-md border-2 transition-colors',
+                              isOn
+                                ? 'border-transparent text-white'
+                                : 'border-border text-transparent',
+                            )}
+                            style={isOn ? { backgroundColor: color } : undefined}
+                          >
+                            <Check className="size-4" strokeWidth={3} />
+                          </span>
+                        ) : (
+                          <span className="flex size-6 shrink-0 items-center justify-center rounded-md border-2 border-border text-muted-foreground">
+                            <Minus className="size-3.5" strokeWidth={3} />
+                          </span>
+                        )}
                       </button>
                     </li>
                   );

@@ -136,14 +136,14 @@ export function Review() {
 
               <div className={cn('card-soft min-w-0 flex-1 rounded-2xl p-5', !isLast && 'mb-5')}>
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
                     <span className="font-display text-sm font-bold text-muted-foreground">
                       {fmtInt(orderedIds.indexOf(q.id) + 1, lang)}
                     </span>
                     <SubjectChip id={q.subject} lang={lang} size="sm" />
                   </div>
                   <span
-                    className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
                     style={{
                       color: badge.tone,
                       backgroundColor: `color-mix(in srgb, ${badge.tone} 14%, transparent)`,

@@ -76,12 +76,15 @@ export function FlipCard({
 
   const front = (
     <div
+      data-face="front"
       className={cn(faceClass, answered && 'cursor-pointer')}
       onClick={() => answered && onToggleFlip()}
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <SubjectChip id={question.subject} lang={lang} />
-        <DifficultyMeter level={question.difficulty} lang={lang} />
+        <span className="shrink-0">
+          <DifficultyMeter level={question.difficulty} lang={lang} />
+        </span>
       </div>
 
       <h2 className="font-display text-xl leading-snug font-bold text-paper-ink text-balance sm:text-2xl">
@@ -148,7 +151,8 @@ export function FlipCard({
 
   const back = (
     <div
-      className={cn(faceClass, 'cursor-pointer overflow-y-auto')}
+      data-face="back"
+      className={cn(faceClass, 'h-full cursor-pointer overflow-y-auto')}
       onClick={onToggleFlip}
       style={{
         backgroundImage: `radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, ${accent} 12%, transparent), transparent 55%)`,
@@ -156,7 +160,7 @@ export function FlipCard({
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <SubjectChip id={question.subject} lang={lang} />
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-success/15 px-2.5 py-1 text-xs font-semibold text-success">
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-success/15 px-2.5 py-1 text-xs font-semibold text-success">
           <Check className="size-3.5" strokeWidth={3} />
           {t('practice.correctAnswer')}
         </span>
@@ -227,28 +231,25 @@ export function FlipCard({
     );
   }
 
+  // Each face carries its own rotation so backface culling stays reliable and
+  // the absolute back face always covers the front's full box.
   return (
-    <div className="perspective-1200">
+    <div className="perspective-1200 relative">
       <motion.div
-        className="preserve-3d relative"
+        className="backface-hidden"
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        style={{ pointerEvents: flipped ? 'none' : 'auto' }}
       >
-        <div
-          className="backface-hidden"
-          style={{ pointerEvents: flipped ? 'none' : 'auto' }}
-        >
-          {front}
-        </div>
-        <div
-          className="backface-hidden absolute inset-0"
-          style={{
-            transform: 'rotateY(180deg)',
-            pointerEvents: flipped ? 'auto' : 'none',
-          }}
-        >
-          {back}
-        </div>
+        {front}
+      </motion.div>
+      <motion.div
+        className="backface-hidden absolute inset-0"
+        animate={{ rotateY: flipped ? 0 : -180 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        style={{ pointerEvents: flipped ? 'auto' : 'none' }}
+      >
+        {back}
       </motion.div>
     </div>
   );

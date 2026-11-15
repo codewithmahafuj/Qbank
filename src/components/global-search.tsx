@@ -231,8 +231,9 @@ export function GlobalSearch({ className }: { className?: string }) {
                         <span className="line-clamp-1 block text-sm font-medium text-foreground">
                           {pick(entry.question.prompt, lang)}
                         </span>
-                        <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                          {pick(subject.label, lang)} · {pick(entry.edition.label, lang)}
+                        <span className="mt-0.5 line-clamp-1 block text-[11px] text-muted-foreground">
+                          {pick(subject.short ?? subject.label, lang)} ·{' '}
+                          {pick(entry.edition.label, lang)}
                         </span>
                       </span>
                     </button>

@@ -1,9 +1,9 @@
 import type { Edition } from './types';
 
 /**
- * Authentic BCS-Preliminary-style items across all 11 syllabus subjects.
- * Content is bilingual (Bangla + English) with aligned options and a
- * worked explanation for each. Mock/local data — no backend required.
+ * Authentic BCS-Preliminary-style items mapped onto the original subject
+ * taxonomy. Content is bilingual (Bangla + English) with aligned options and
+ * a worked explanation for each. Mock/local data — no backend required.
  */
 export const EDITIONS: Edition[] = [
   {
@@ -19,7 +19,7 @@ export const EDITIONS: Edition[] = [
     questions: [
       {
         id: '45-01',
-        subject: 'bangla',
+        subject: 'BANGLA-LANGUAGE',
         difficulty: 'medium',
         prompt: {
           en: 'Who compiled the first grammar of the Bengali language?',
@@ -47,7 +47,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '45-02',
-        subject: 'english',
+        subject: 'ENGLISH-LANGUAGE',
         difficulty: 'easy',
         prompt: {
           en: 'Choose the correct preposition: "He is senior ___ me."',
@@ -65,7 +65,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '45-03',
-        subject: 'literature',
+        subject: 'ENGLISH-LITERATURE',
         difficulty: 'easy',
         prompt: {
           en: 'Who wrote the tragedy "Hamlet"?',
@@ -93,7 +93,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '45-04',
-        subject: 'bangladesh',
+        subject: 'BANGLADESH-AFFAIRS',
         difficulty: 'easy',
         prompt: {
           en: 'In which year did Bangladesh gain independence?',
@@ -111,7 +111,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '45-05',
-        subject: 'international',
+        subject: 'INTERNATIONAL-AFFAIRS',
         difficulty: 'easy',
         prompt: {
           en: 'Where is the headquarters of the United Nations located?',
@@ -129,7 +129,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '45-06',
-        subject: 'geography',
+        subject: 'GEOGRAPHY-ENVIRONMENT-AND-DIGESTER-MANAGEMENT',
         difficulty: 'medium',
         prompt: {
           en: 'The Sundarbans is the world\'s largest ___ forest.',
@@ -147,7 +147,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '45-07',
-        subject: 'science',
+        subject: 'GENERAL-SCIENCE',
         difficulty: 'easy',
         prompt: {
           en: 'Which gas is most abundant in Earth\'s atmosphere?',
@@ -165,7 +165,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '45-08',
-        subject: 'computer',
+        subject: 'COMPUTER-AND-INFORMATION-TECHNOLOGY',
         difficulty: 'easy',
         prompt: {
           en: 'What does "CPU" stand for?',
@@ -193,7 +193,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '45-09',
-        subject: 'math',
+        subject: 'MATHEMATICAL-REASONING',
         difficulty: 'easy',
         prompt: {
           en: 'If 3x + 5 = 20, then x = ?',
@@ -211,7 +211,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '45-10',
-        subject: 'mental',
+        subject: 'MENTAL-ABILITY',
         difficulty: 'medium',
         prompt: {
           en: 'Find the odd one out.',
@@ -229,7 +229,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '45-11',
-        subject: 'ethics',
+        subject: 'ETHICS-VALUES-GOOD-GOVERNANCE',
         difficulty: 'medium',
         prompt: {
           en: 'Good governance primarily ensures transparency and ___.',
@@ -247,7 +247,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '45-12',
-        subject: 'bangla',
+        subject: 'Bangla',
         difficulty: 'medium',
         prompt: {
           en: 'Which word is a synonym of "অগ্নি" (fire)?',
@@ -278,7 +278,7 @@ export const EDITIONS: Edition[] = [
     questions: [
       {
         id: '46-01',
-        subject: 'bangla',
+        subject: 'BANGLA-LANGUAGE',
         difficulty: 'hard',
         prompt: {
           en: 'Which of the following is a "তৎসম" (unchanged Sanskrit) word?',
@@ -296,7 +296,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '46-02',
-        subject: 'english',
+        subject: 'ENGLISH-LANGUAGE',
         difficulty: 'easy',
         prompt: {
           en: 'Choose the synonym of "Abundant".',
@@ -314,7 +314,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '46-03',
-        subject: 'literature',
+        subject: 'ENGLISH-LITERATURE',
         difficulty: 'medium',
         prompt: {
           en: 'Who is the author of the epic "Paradise Lost"?',
@@ -332,7 +332,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '46-04',
-        subject: 'bangladesh',
+        subject: 'BANGLADESH-AFFAIRS',
         difficulty: 'easy',
         prompt: {
           en: 'What is the national flower of Bangladesh?',
@@ -350,7 +350,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '46-05',
-        subject: 'international',
+        subject: 'INTERNATIONAL-AFFAIRS',
         difficulty: 'easy',
         prompt: {
           en: 'Which country is known as the "Land of the Rising Sun"?',
@@ -368,7 +368,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '46-06',
-        subject: 'geography',
+        subject: 'GEOGRAPHY-ENVIRONMENT-AND-DIGESTER-MANAGEMENT',
         difficulty: 'hard',
         prompt: {
           en: 'In which atmospheric layer is the ozone layer found?',
@@ -386,7 +386,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '46-07',
-        subject: 'science',
+        subject: 'GENERAL-SCIENCE',
         difficulty: 'easy',
         prompt: {
           en: 'Which organelle is called the "powerhouse of the cell"?',
@@ -404,7 +404,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '46-08',
-        subject: 'computer',
+        subject: 'COMPUTER-AND-INFORMATION-TECHNOLOGY',
         difficulty: 'easy',
         prompt: {
           en: 'Which of the following is an input device?',
@@ -422,7 +422,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '46-09',
-        subject: 'math',
+        subject: 'MATHEMATICAL-REASONING',
         difficulty: 'easy',
         prompt: {
           en: 'What is 25% of 200?',
@@ -440,7 +440,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '46-10',
-        subject: 'mental',
+        subject: 'MENTAL-ABILITY',
         difficulty: 'medium',
         prompt: {
           en: 'Complete the series: 1, 4, 9, 16, ___',
@@ -458,7 +458,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '46-11',
-        subject: 'ethics',
+        subject: 'ETHICS-VALUES-GOOD-GOVERNANCE',
         difficulty: 'medium',
         prompt: {
           en: 'Democracy is fundamentally based on the ___.',
@@ -476,7 +476,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '46-12',
-        subject: 'literature',
+        subject: 'BANGLA-LITERATURE',
         difficulty: 'easy',
         prompt: {
           en: 'Who wrote "Gitanjali", winning the 1913 Nobel Prize?',
@@ -517,7 +517,7 @@ export const EDITIONS: Edition[] = [
     questions: [
       {
         id: '47-01',
-        subject: 'bangla',
+        subject: 'Bangla',
         difficulty: 'hard',
         prompt: {
           en: 'What does the idiom "সাক্ষী গোপাল" mean?',
@@ -540,7 +540,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '47-02',
-        subject: 'english',
+        subject: 'ENGLISH-LANGUAGE',
         difficulty: 'medium',
         prompt: {
           en: 'Choose the antonym of "Benevolent".',
@@ -558,7 +558,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '47-03',
-        subject: 'literature',
+        subject: 'BANGLA-LITERATURE',
         difficulty: 'medium',
         prompt: {
           en: 'Who is the author of "Meghnad Badh Kavya"?',
@@ -586,7 +586,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '47-04',
-        subject: 'bangladesh',
+        subject: 'BANGLADESH-AFFAIRS',
         difficulty: 'hard',
         prompt: {
           en: 'The Constitution of Bangladesh was adopted on ___.',
@@ -614,7 +614,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '47-05',
-        subject: 'international',
+        subject: 'INTERNATIONAL-AFFAIRS',
         difficulty: 'easy',
         prompt: {
           en: 'What is the currency of Japan?',
@@ -632,7 +632,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '47-06',
-        subject: 'geography',
+        subject: 'GEOGRAPHY-ENVIRONMENT-AND-DIGESTER-MANAGEMENT',
         difficulty: 'easy',
         prompt: {
           en: 'Which is the largest ocean on Earth?',
@@ -650,7 +650,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '47-07',
-        subject: 'science',
+        subject: 'GENERAL-SCIENCE',
         difficulty: 'medium',
         prompt: {
           en: 'The chemical symbol "Au" represents which element?',
@@ -668,7 +668,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '47-08',
-        subject: 'computer',
+        subject: 'COMPUTER-AND-INFORMATION-TECHNOLOGY',
         difficulty: 'easy',
         prompt: {
           en: 'What does "HTML" stand for?',
@@ -696,7 +696,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '47-09',
-        subject: 'math',
+        subject: 'MATHEMATICAL-REASONING',
         difficulty: 'easy',
         prompt: {
           en: 'The sum of the interior angles of a triangle is ___.',
@@ -714,7 +714,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '47-10',
-        subject: 'mental',
+        subject: 'MENTAL-ABILITY',
         difficulty: 'medium',
         prompt: {
           en: 'Book is to Reading as Fork is to ___.',
@@ -732,7 +732,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '47-11',
-        subject: 'ethics',
+        subject: 'ETHICS-VALUES-GOOD-GOVERNANCE',
         difficulty: 'medium',
         prompt: {
           en: 'Which of the following is a key principle of good governance?',
@@ -750,7 +750,7 @@ export const EDITIONS: Edition[] = [
       },
       {
         id: '47-12',
-        subject: 'computer',
+        subject: 'COMPUTER-AND-INFORMATION-TECHNOLOGY',
         difficulty: 'easy',
         prompt: {
           en: '1 byte is equal to how many bits?',

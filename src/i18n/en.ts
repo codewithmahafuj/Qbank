@@ -95,6 +95,7 @@ export const en = {
     shuffleHint: 'Randomise the deck each time you apply.',
     close: 'Close',
     count: '{{count}} Q',
+    none: 'Not in this edition',
   },
   quit: {
     title: 'Leave this session?',

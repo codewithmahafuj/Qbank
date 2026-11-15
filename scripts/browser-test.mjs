@@ -43,6 +43,18 @@ async function shot(page, name) {
   await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true });
 }
 const wait = (page, ms = 650) => page.waitForTimeout(ms);
+const faceHeights = (page) =>
+  page
+    .locator('.perspective-1200 [data-face]')
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+const topFace = (page) =>
+  page.evaluate(() => {
+    const card = document.querySelector('.perspective-1200');
+    if (!card) return null;
+    const r = card.getBoundingClientRect();
+    const el = document.elementFromPoint(r.left + r.width / 2, r.bottom - 16);
+    return el?.closest('[data-face]')?.getAttribute('data-face') ?? null;
+  });
 
 /* ----------------------------- DESKTOP ----------------------------- */
 {
@@ -145,6 +157,21 @@ const wait = (page, ms = 650) => page.waitForTimeout(ms);
   await wait(page, 600);
   const drawerVisible = await page.getByRole('dialog', { name: 'Subjects' }).isVisible();
   check('filter: drawer opens', drawerVisible);
+  const drawer = page.getByRole('dialog', { name: 'Subjects' });
+  const subjectRows = await drawer.locator('li').count();
+  check('filter: lists all 17 subjects', subjectRows === 17, String(subjectRows));
+  const unavailable = await drawer.locator('button[disabled]').count();
+  check('filter: subjects absent from this edition are disabled', unavailable === 5, String(unavailable));
+  const hues = await drawer
+    .locator('li button > span:first-child svg')
+    .evaluateAll((els) => els.map((el) => getComputedStyle(el).color));
+  check(
+    'filter: every subject hue resolves',
+    hues.length === 17 &&
+      hues.every((c) => c && c !== 'rgba(0, 0, 0, 0)') &&
+      new Set(hues).size === 17,
+    `${hues.length} hues / ${new Set(hues).size} distinct`,
+  );
   await shot(page, '04-filter-drawer');
   await page.getByRole('button', { name: 'Apply' }).click();
   await wait(page, 600);
@@ -164,10 +191,18 @@ const wait = (page, ms = 650) => page.waitForTimeout(ms);
   await wait(page, 850);
   const expl = await page.getByText('Explanation', { exact: false }).first().isVisible();
   check('practice: flip reveals explanation', expl);
+  const heights = await faceHeights(page);
+  check(
+    'flip: back face height matches front',
+    heights.length === 2 && Math.abs(heights[0] - heights[1]) <= 1,
+    heights.map((h) => Math.round(h)).join('/'),
+  );
+  check('flip: back face covers the whole card', (await topFace(page)) === 'back');
   await shot(page, '06-practice-back');
   // keyboard flip back
   await page.keyboard.press('f');
   await wait(page, 850);
+  check('flip: flipping back restores front face', (await topFace(page)) === 'front');
 
   // answer remaining questions correctly via keyboard + clicks
   // Q1 already answered (wrong). Move next with ArrowRight.
@@ -220,8 +255,8 @@ const wait = (page, ms = 650) => page.waitForTimeout(ms);
   await wait(page, 600);
   await page.getByRole('button', { name: 'Clear' }).click();
   await wait(page, 200);
-  // select a single subject (Mathematics)
-  await page.getByRole('button', { name: /Mathematics/ }).click();
+  // select a single subject (Mathematical Reasoning)
+  await page.getByRole('button', { name: /Mathematical Reasoning/ }).click();
   await wait(page, 200);
   await page.getByRole('button', { name: 'Apply' }).click();
   await wait(page, 700);
@@ -289,6 +324,13 @@ const wait = (page, ms = 650) => page.waitForTimeout(ms);
     if (await rev.isVisible().catch(() => false)) {
       await rev.click();
       await wait(page, 850);
+      const mHeights = await faceHeights(page);
+      check(
+        'mobile: flip faces share one height',
+        mHeights.length === 2 && Math.abs(mHeights[0] - mHeights[1]) <= 1,
+        mHeights.map((h) => Math.round(h)).join('/'),
+      );
+      check('mobile: back face covers the whole card', (await topFace(page)) === 'back');
       await shot(page, '15-practice-mobile-back');
     }
   }
@@ -317,6 +359,26 @@ const wait = (page, ms = 650) => page.waitForTimeout(ms);
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   check('mobile: no overflow after search jump', mOverflow <= 1, `overflow=${mOverflow}px`);
+
+  // longest subject label (Geography…) must stay inside the card header
+  await page.getByRole('combobox', { name: 'Search questions' }).click();
+  await wait(page, 300);
+  await page.getByRole('combobox', { name: 'Search questions' }).fill('Sundarbans');
+  await wait(page, 350);
+  await page.getByRole('option').first().click();
+  await wait(page, 900);
+  const chipFits = await page.evaluate(() => {
+    const chip = document.querySelector('span[title^="Geography"]');
+    if (!chip) return false;
+    const r = chip.getBoundingClientRect();
+    return r.width > 40 && r.right <= window.innerWidth - 8;
+  });
+  check('mobile: long subject chip truncates inside card', chipFits);
+  const geoOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  check('mobile: no overflow on long-subject question', geoOverflow <= 1, `overflow=${geoOverflow}px`);
+  await shot(page, '18-practice-long-subject');
 
   await ctx.close();
 }

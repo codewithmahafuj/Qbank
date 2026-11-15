@@ -4,23 +4,31 @@ export type Localized = Record<Lang, string>;
 export type LocalizedList = Record<Lang, string[]>;
 
 export type SubjectId =
-  | 'bangla'
-  | 'english'
-  | 'literature'
-  | 'bangladesh'
-  | 'international'
-  | 'geography'
-  | 'science'
-  | 'computer'
-  | 'math'
-  | 'mental'
-  | 'ethics';
+  | 'ETHICS-VALUES-GOOD-GOVERNANCE'
+  | 'GEOGRAPHY-ENVIRONMENT-AND-DIGESTER-MANAGEMENT'
+  | 'COMPUTER-AND-INFORMATION-TECHNOLOGY'
+  | 'BANGLA-LANGUAGE'
+  | 'BANGLA-LITERATURE'
+  | 'INTERNATIONAL-AFFAIRS'
+  | 'BANGLADESH-AFFAIRS'
+  | 'MATHEMATICAL-REASONING'
+  | 'ENGLISH-LANGUAGE'
+  | 'ENGLISH-LITERATURE'
+  | 'GENERAL-SCIENCE'
+  | 'MENTAL-ABILITY'
+  | 'Bangla'
+  | 'Anatomy'
+  | 'Physiology'
+  | 'Pathology'
+  | 'Medicine';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
 export interface Subject {
   id: SubjectId;
   label: Localized;
+  /** compact label for chips and search metadata; falls back to `label` */
+  short?: Localized;
   /** lucide icon name, resolved in the SubjectIcon component */
   icon: string;
   /** tailwind color token suffix, e.g. `subj-bangla` */

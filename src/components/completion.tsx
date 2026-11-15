@@ -253,7 +253,10 @@ export function Completion() {
                   <SubjectIcon id={row.subject} className="size-4 shrink-0" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="truncate text-foreground">
+                      <span
+                        className="truncate text-foreground"
+                        title={pick(SUBJECT_MAP[row.subject].label, lang)}
+                      >
                         {pick(SUBJECT_MAP[row.subject].label, lang)}
                       </span>
                       <span className="shrink-0 text-muted-foreground">

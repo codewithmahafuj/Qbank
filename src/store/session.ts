@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 import { getEdition } from '@/data/editions';
+import { SUBJECT_IDS } from '@/data/subjects';
 import type { Question, SubjectId } from '@/data/types';
 
 export interface AnswerState {
@@ -229,7 +230,33 @@ export const useSession = create<SessionState>()(
     }),
     {
       name: 'qbank-session',
-      version: 1,
+      version: 2,
+      // v1 stored the old subject ids; rebuild the deck on the new taxonomy.
+      migrate: (persisted, version) => {
+        const state = (persisted ?? {}) as SessionState;
+        if (version < 2 && state.editionId) {
+          const valid = new Set<string>(SUBJECT_IDS);
+          const subjects = (state.activeSubjects ?? []).filter((id) =>
+            valid.has(id),
+          );
+          const orderedIds = buildOrder(
+            state.editionId,
+            subjects,
+            state.shuffle ?? false,
+          );
+          const scope = new Set(orderedIds);
+          state.activeSubjects = subjects;
+          state.orderedIds = orderedIds;
+          state.answers = Object.fromEntries(
+            Object.entries(state.answers ?? {}).filter(([id]) => scope.has(id)),
+          );
+          state.cursor = Math.min(
+            state.cursor ?? 0,
+            Math.max(0, orderedIds.length - 1),
+          );
+        }
+        return state;
+      },
       partialize: (s) => ({
         editionId: s.editionId,
         activeSubjects: s.activeSubjects,

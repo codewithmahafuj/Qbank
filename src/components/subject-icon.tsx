@@ -1,14 +1,20 @@
 import {
+  Bone,
+  BookOpen,
   Brain,
   Calculator,
   Cpu,
   Feather,
   FlaskConical,
   Globe,
+  HeartPulse,
   Landmark,
   Languages,
+  LetterText,
+  Microscope,
   Mountain,
   Scale,
+  Stethoscope,
   Type,
   type LucideIcon,
 } from 'lucide-react';
@@ -18,17 +24,23 @@ import type { SubjectId } from '@/data/types';
 import { cn } from '@/lib/utils';
 
 const ICONS: Record<string, LucideIcon> = {
-  Languages,
-  Type,
-  Feather,
-  Landmark,
-  Globe,
-  Mountain,
-  FlaskConical,
-  Cpu,
-  Calculator,
+  Bone,
+  BookOpen,
   Brain,
+  Calculator,
+  Cpu,
+  Feather,
+  FlaskConical,
+  Globe,
+  HeartPulse,
+  Landmark,
+  Languages,
+  LetterText,
+  Microscope,
+  Mountain,
   Scale,
+  Stethoscope,
+  Type,
 };
 
 export function subjectColor(id: SubjectId): string {

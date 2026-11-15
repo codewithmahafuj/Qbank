@@ -19,8 +19,9 @@ export function SubjectChip({
   const color = subjectColor(id);
   return (
     <span
+      title={pick(subject.label, lang)}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border font-medium whitespace-nowrap',
+        'inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full border font-medium whitespace-nowrap',
         size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-[13px]',
         className,
       )}
@@ -30,8 +31,11 @@ export function SubjectChip({
         backgroundColor: `color-mix(in srgb, ${color} 14%, transparent)`,
       }}
     >
-      <SubjectIcon id={id} className={size === 'sm' ? 'size-3.5' : 'size-4'} />
-      {pick(subject.label, lang)}
+      <SubjectIcon
+        id={id}
+        className={cn('shrink-0', size === 'sm' ? 'size-3.5' : 'size-4')}
+      />
+      <span className="truncate">{pick(subject.short ?? subject.label, lang)}</span>
     </span>
   );
 }
