@@ -8,6 +8,7 @@ import { Home } from '@/features/home';
 import { NotFound } from '@/features/not-found';
 import { Practice } from '@/features/practice';
 import { Review } from '@/features/review';
+import { markBooted } from '@/lib/boot';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -19,13 +20,16 @@ function ScrollToTop() {
 
 export function App() {
   const location = useLocation();
+  React.useEffect(() => {
+    markBooted();
+  }, []);
   return (
     <div className="relative min-h-dvh">
       <AmbientBackground />
       <AppHeader />
       <ScrollToTop />
       <main className="pt-30 lg:pt-16">
-        <PageTransition effect="flow">
+        <PageTransition effect="slide">
           <Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/practice" element={<Practice />} />

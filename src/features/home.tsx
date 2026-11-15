@@ -22,6 +22,7 @@ import { PaperCard } from '@/components/paper-card';
 import { PAPERS, getPaper } from '@/data/papers';
 import { SUBJECTS } from '@/data/subjects';
 import { useLanguage } from '@/i18n';
+import { hasBooted } from '@/lib/boot';
 import { buttonStyles } from '@/lib/button-styles';
 import { fmtInt, pick } from '@/lib/format';
 import { selectStats, useSession } from '@/store/session';
@@ -97,7 +98,7 @@ export function Home() {
       >
         <div className="relative z-10 px-6 py-14 sm:px-10 sm:py-20">
           <motion.div
-            initial={reduce ? false : { opacity: 0, y: 16 }}
+            initial={reduce || hasBooted() ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             className="max-w-2xl"
@@ -116,7 +117,7 @@ export function Home() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <LiquidButton
                 onClick={scrollToPapers}
-                className="h-12 gap-2 rounded-full px-7 text-base font-semibold text-white shadow-[0_14px_32px_-12px_rgba(37,99,235,0.65)] hover:text-white [--liquid-button-background-color:var(--color-brand-500)] [--liquid-button-color:var(--color-brand-400)]"
+                className="h-12 gap-2 rounded-full px-7 text-base font-semibold text-white shadow-[0_14px_32px_-12px_rgba(37,99,235,0.65)] hover:text-white [--liquid-button-background-color:var(--color-brand-500)] [--liquid-button-color:var(--color-ink-900)]"
               >
                 {t('home.cta')}
                 <ArrowRight className="size-5" strokeWidth={2.4} />
@@ -135,7 +136,7 @@ export function Home() {
       {/* RESUME */}
       {showResume && (
         <motion.div
-          initial={reduce ? false : { opacity: 0, y: 12 }}
+          initial={reduce || hasBooted() ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           className="mt-6 overflow-hidden rounded-2xl bg-ink-900 p-4 text-white shadow-paper sm:p-5"
         >

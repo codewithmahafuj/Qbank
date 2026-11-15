@@ -13,6 +13,7 @@ import { FlipCard } from '@/components/flip-card';
 import { KeyboardHints } from '@/components/keyboard-hints';
 import { ProgressHeader } from '@/components/progress-header';
 import { useLanguage } from '@/i18n';
+import { hasBooted } from '@/lib/boot';
 import { buttonStyles } from '@/lib/button-styles';
 import { cn } from '@/lib/utils';
 import { selectCurrent, useSession } from '@/store/session';
@@ -130,7 +131,7 @@ export function Practice() {
         onOpenFilter={() => setFilterOpen(true)}
       />
 
-      <AnimatePresence mode="wait" custom={card.dir}>
+      <AnimatePresence mode="wait" custom={card.dir} initial={!hasBooted()}>
         <motion.div
           key={question.id}
           custom={card.dir}
@@ -180,7 +181,7 @@ export function Practice() {
 
         <LiquidButton
           onClick={state.next}
-          className="h-11 gap-2 rounded-full px-6 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(37,99,235,0.6)] hover:text-white [--liquid-button-background-color:var(--color-brand-500)] [--liquid-button-color:var(--color-brand-400)]"
+          className="h-11 gap-2 rounded-full px-6 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(37,99,235,0.6)] hover:text-white [--liquid-button-background-color:var(--color-brand-500)] [--liquid-button-color:var(--color-ink-900)]"
         >
           {isLast ? t('practice.finish') : t('practice.next')}
           <ArrowRight className="size-4" strokeWidth={2.4} />

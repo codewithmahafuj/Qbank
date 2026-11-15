@@ -99,7 +99,7 @@ export function PaperCard({
         ) : (
           <LiquidButton
             onClick={() => onStart(paper.id)}
-            className="h-11 w-full justify-center gap-2 rounded-full px-5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(37,99,235,0.6)] hover:text-white [--liquid-button-background-color:var(--color-brand-500)] [--liquid-button-color:var(--color-brand-400)]"
+            className="h-11 w-full justify-center gap-2 rounded-full px-5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(37,99,235,0.6)] hover:text-white [--liquid-button-background-color:var(--color-brand-500)] [--liquid-button-color:var(--color-ink-900)]"
           >
             {t('paper.start')}
             <ArrowRight className="size-4" strokeWidth={2.4} />
