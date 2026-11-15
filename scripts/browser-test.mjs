@@ -76,6 +76,37 @@ const frontText = (page) =>
   page.locator('[data-face="front"] .rich-text').first().textContent();
 const option = (page, letter) => page.locator(`button[aria-label^="${letter}."]`);
 
+/* Samples face transforms through a card swap. A snap (one instantaneous
+ * change) is fine; an ANIMATED rotation shows >=3 consecutive differing
+ * transforms on the same element and fails the check. */
+async function installNavProbe(page) {
+  await page.evaluate(() => {
+    window.__navProbe = { faceRotated: false, cardMoved: false, samples: 0 };
+    window.__navTimer = setInterval(() => {
+      const p = window.__navProbe;
+      document.querySelectorAll('[data-face]').forEach((el) => {
+        const tr = getComputedStyle(el).transform;
+        const h = (el.__hist ||= []);
+        if (h[h.length - 1] !== tr) h.push(tr);
+        if (h.length >= 3) p.faceRotated = true;
+      });
+      const wrap = document.querySelector('.perspective-1200')?.parentElement;
+      if (wrap) {
+        const tr = getComputedStyle(wrap).transform;
+        const op = Number(getComputedStyle(wrap).opacity);
+        if ((tr !== 'none' && tr !== 'matrix(1, 0, 0, 1, 0, 0)') || op < 0.99) p.cardMoved = true;
+      }
+      p.samples++;
+    }, 30);
+  });
+}
+async function readNavProbe(page) {
+  return page.evaluate(() => {
+    clearInterval(window.__navTimer);
+    return window.__navProbe;
+  });
+}
+
 async function searchJump(page, query, { first = false } = {}) {
   await page.keyboard.press('/');
   await wait(page, 250);
@@ -236,9 +267,51 @@ async function seedComplete(page) {
   );
   check('flip: back face covers the whole card', (await topFace(page)) === 'back');
   await shot(page, '06-practice-back');
+
+  // navigation must travel the whole card; faces must never rotate mid-swap
+  await installNavProbe(page);
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await wait(page, 120);
+  await page.screenshot({ path: path.join(SHOTS, '24-nav-midswap.png') });
+  await wait(page, 880);
+  const navProbe = await readNavProbe(page);
+  check(
+    'navigation: faces keep their rotation during card swap (no flip)',
+    navProbe.faceRotated === false && navProbe.samples > 10,
+    JSON.stringify(navProbe),
+  );
+  check(
+    'navigation: whole card translates/fades as one object',
+    navProbe.cardMoved === true,
+    JSON.stringify(navProbe),
+  );
+  check('navigation: landed on next question front', await page.getByText('126 / 200').first().isVisible().catch(() => false));
+
+  // reveal flip still works on the newly entered card
+  await option(page, LETTERS[KEY[125]]).click();
+  await wait(page, 400);
+  await page.keyboard.press('f');
+  await wait(page, 850);
+  check('flip: reveal still flips after navigation', (await topFace(page)) === 'back');
   await page.keyboard.press('f');
   await wait(page, 850);
   check('flip: flipping back restores front face', (await topFace(page)) === 'front');
+
+  // navigating MID-FLIP: the leaving card must snap, never animate a rotation
+  await page.keyboard.press('f');
+  await wait(page, 150);
+  await installNavProbe(page);
+  await page.getByRole('button', { name: /^Next/ }).click();
+  await wait(page, 150);
+  await page.screenshot({ path: path.join(SHOTS, '25-nav-midflip.png') });
+  await wait(page, 850);
+  const midProbe = await readNavProbe(page);
+  check(
+    'navigation: mid-flip exit snaps without rotating',
+    midProbe.faceRotated === false && midProbe.samples > 10,
+    JSON.stringify(midProbe),
+  );
+  check('navigation: mid-flip swap lands on next front', await page.getByText('127 / 200').first().isVisible().catch(() => false));
 
   await exitAndDiscard(page);
   check('discard: nav disabled again', (await page.locator('header nav').first().locator('[aria-disabled="true"]').count()) === 2);

@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useIsPresent, useReducedMotion, type Transition } from 'motion/react';
 import { Check, HelpCircle, RotateCw, Undo2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -44,6 +44,13 @@ export function FlipCard({
 }) {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
+  // A card that is entering or leaving the deck must never rotate: navigation
+  // travels the whole card, flipping belongs to the settled card only. Snapping
+  // also freezes any in-flight flip the moment the user navigates away.
+  const isPresent = useIsPresent();
+  const flipTransition: Transition = isPresent
+    ? { duration: 0.6, ease: [0.22, 1, 0.36, 1] }
+    : { duration: 0 };
   const answered = answer != null;
   const options = question.options;
   const letters = lang === 'bn' ? BN_LETTERS : EN_LETTERS;
@@ -230,7 +237,7 @@ export function FlipCard({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: isPresent ? 0.18 : 0 }}
           >
             {flipped ? back : front}
           </motion.div>
@@ -245,16 +252,18 @@ export function FlipCard({
     <div className="perspective-1200 relative">
       <motion.div
         className="backface-hidden"
+        initial={false}
         animate={{ rotateY: flipped ? 180 : 0 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        transition={flipTransition}
         style={{ pointerEvents: flipped ? 'none' : 'auto' }}
       >
         {front}
       </motion.div>
       <motion.div
         className="backface-hidden absolute inset-0"
+        initial={false}
         animate={{ rotateY: flipped ? 0 : -180 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        transition={flipTransition}
         style={{ pointerEvents: flipped ? 'auto' : 'none' }}
       >
         {back}

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react';
 import { ArrowLeft, ArrowRight, Check, SearchX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -17,6 +17,30 @@ import { buttonStyles } from '@/lib/button-styles';
 import { cn } from '@/lib/utils';
 import { selectCurrent, useSession } from '@/store/session';
 
+/* Whole-card travel: the deck slides as one object, direction-aware.
+ * Rotation is deliberately absent — flipping belongs to the reveal only. */
+const cardVariants: Variants = {
+  enter: (dir: number) => ({ opacity: 0, x: dir * 56, scale: 0.97 }),
+  center: {
+    opacity: 1,
+    x: 0,
+    scale: 1,
+    transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
+  },
+  exit: (dir: number) => ({
+    opacity: 0,
+    x: dir * -56,
+    scale: 0.97,
+    transition: { duration: 0.25, ease: [0.4, 0, 1, 1] },
+  }),
+};
+
+const cardVariantsReduced: Variants = {
+  enter: { opacity: 0 },
+  center: { opacity: 1, transition: { duration: 0.15 } },
+  exit: { opacity: 0, transition: { duration: 0.12 } },
+};
+
 export function Practice() {
   const { t } = useTranslation();
   const { lang } = useLanguage();
@@ -26,18 +50,28 @@ export function Practice() {
   const { question, index, total, answer } = selectCurrent(state);
   const answered = answer != null;
   const isLast = index >= total - 1;
+  const reduce = useReducedMotion();
 
-  const [flipped, setFlipped] = React.useState(false);
   const [filterOpen, setFilterOpen] = React.useState(false);
   const [quitOpen, setQuitOpen] = React.useState(false);
 
-  // reset the card to its question face whenever we move to a new card
-  React.useEffect(() => {
-    setFlipped(false);
-  }, [index, question?.id]);
+  // Flip state belongs to one card only. Syncing during render (not in an
+  // effect) guarantees the entering card never inherits the old card's face,
+  // while AnimatePresence keeps the exiting card frozen on its own face.
+  const qid = question?.id ?? null;
+  const [card, setCard] = React.useState<{
+    id: string | null;
+    index: number;
+    dir: 1 | -1;
+    flipped: boolean;
+  }>({ id: null, index: 0, dir: 1, flipped: false });
+  if (card.id !== qid) {
+    setCard({ id: qid, index, dir: index >= card.index ? 1 : -1, flipped: false });
+  }
+  const flipped = card.id === qid && card.flipped;
 
   const toggleFlip = React.useCallback(() => {
-    if (answered) setFlipped((f) => !f);
+    if (answered) setCard((c) => ({ ...c, flipped: !c.flipped }));
   }, [answered]);
 
   // keyboard shortcuts
@@ -58,7 +92,7 @@ export function Practice() {
       } else if (e.key === 'f' || e.key === 'F') {
         if (isAnswered) {
           e.preventDefault();
-          setFlipped((f) => !f);
+          setCard((c) => ({ ...c, flipped: !c.flipped }));
         }
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
@@ -96,13 +130,14 @@ export function Practice() {
         onOpenFilter={() => setFilterOpen(true)}
       />
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" custom={card.dir}>
         <motion.div
           key={question.id}
-          initial={{ opacity: 0, x: 24 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -24 }}
-          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          custom={card.dir}
+          variants={reduce ? cardVariantsReduced : cardVariants}
+          initial="enter"
+          animate="center"
+          exit="exit"
         >
           <FlipCard
             question={question}

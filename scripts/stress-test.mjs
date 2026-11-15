@@ -61,7 +61,24 @@ ok('no horizontal overflow at 320px after resizes', overflow <= 1, `overflow=${o
 await page.locator('article').first().getByRole('button', { name: /Start|Resume/ }).click();
 await wait(700);
 
-// stress: rapid prev/next without answering (bar mode: assert via position text)
+// stress: rapid prev/next from a FLIPPED card — faces must never rotate mid-swap
+await page.locator(`button[aria-label^="${LETTERS[QS[0].answer]}."]`).click();
+await wait(300);
+await page.keyboard.press('f');
+await wait(700);
+await page.evaluate(() => {
+  window.__navProbe = { faceRotated: false, samples: 0 };
+  window.__navTimer = setInterval(() => {
+    const p = window.__navProbe;
+    document.querySelectorAll('[data-face]').forEach((el) => {
+      const tr = getComputedStyle(el).transform;
+      const h = (el.__hist ||= []);
+      if (h[h.length - 1] !== tr) h.push(tr);
+      if (h.length >= 3) p.faceRotated = true;
+    });
+    p.samples++;
+  }, 30);
+});
 for (let i = 0; i < 4; i++) {
   await page.keyboard.press('ArrowRight');
   await wait(180);
@@ -70,6 +87,22 @@ for (let i = 0; i < 4; i++) {
   await page.keyboard.press('ArrowLeft');
   await wait(180);
 }
+// second burst: navigate while a flip is in flight — must snap, not rotate
+await page.keyboard.press('f');
+await wait(150);
+for (let i = 0; i < 3; i++) {
+  await page.keyboard.press('ArrowRight');
+  await wait(160);
+}
+for (let i = 0; i < 3; i++) {
+  await page.keyboard.press('ArrowLeft');
+  await wait(160);
+}
+const navProbe = await page.evaluate(() => {
+  clearInterval(window.__navTimer);
+  return window.__navProbe;
+});
+ok('rapid prev/next never rotates card faces mid-swap', navProbe.faceRotated === false && navProbe.samples > 10, JSON.stringify(navProbe));
 ok('rapid prev/next navigation stable (back at Q1)', await page.getByText('1 / 200').first().isVisible().catch(() => false));
 
 // narrow to the 5-question Geography deck for two full completion loops
