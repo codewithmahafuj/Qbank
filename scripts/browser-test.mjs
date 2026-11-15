@@ -175,7 +175,7 @@ async function seedComplete(page) {
   await wait(page, 900);
 
   const h1 = await page.locator('h1').first().textContent();
-  check('home: hero renders', /Master the Preliminary/.test(h1 || ''), h1);
+  check('home: papers heading renders', /Choose a paper/.test(h1 || ''), h1);
   check('home: one paper card', (await page.locator('article').count()) === 1);
   check(
     'home: paper card shows 200 questions',
@@ -201,7 +201,7 @@ async function seedComplete(page) {
   await wait(page, 500);
   const langBn = await page.evaluate(() => document.documentElement.lang);
   const h1bn = await page.locator('h1').first().textContent();
-  check('i18n: switches to Bangla', langBn === 'bn' && /প্রিলিমিনারি/.test(h1bn || ''), `${langBn} / ${h1bn}`);
+  check('i18n: switches to Bangla', langBn === 'bn' && /প্রশ্নপত্র বেছে নিন/.test(h1bn || ''), `${langBn} / ${h1bn}`);
   check('i18n: Bangla nav label', await page.locator('header nav').first().getByText('প্রশ্নপত্র').first().isVisible());
   await shot(page, '02-home-bangla');
   await page.getByRole('button', { name: 'Switch to English' }).click();

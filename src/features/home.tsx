@@ -5,9 +5,6 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  GraduationCap,
-  Layers,
-  Library,
   PlayCircle,
   RotateCw,
   Trophy,
@@ -15,45 +12,13 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { LiquidButton } from '@/components/animate-ui/buttons/liquid';
-import { TopographyBackground } from '@/components/animate-ui/backgrounds/topography';
-import { AnimatedNumber } from '@/components/animated-number';
 import { PaperCard } from '@/components/paper-card';
 import { PAPERS, getPaper } from '@/data/papers';
-import { SUBJECTS } from '@/data/subjects';
 import { useLanguage } from '@/i18n';
 import { hasBooted } from '@/lib/boot';
 import { buttonStyles } from '@/lib/button-styles';
 import { fmtInt, pick } from '@/lib/format';
 import { selectStats, useSession } from '@/store/session';
-
-const TOTAL_QUESTIONS = PAPERS.reduce((n, p) => n + p.questions.length, 0);
-
-function HeroStat({
-  value,
-  label,
-  icon: Icon,
-  lang,
-}: {
-  value: number;
-  label: string;
-  icon: typeof Layers;
-  lang: 'en' | 'bn';
-}) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <span className="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
-        <Icon className="size-4.5" strokeWidth={2} />
-      </span>
-      <div className="leading-tight">
-        <div className="font-display text-xl font-bold text-foreground">
-          <AnimatedNumber value={value} format={(n) => fmtInt(n, lang)} />
-        </div>
-        <div className="text-xs text-muted-foreground">{label}</div>
-      </div>
-    </div>
-  );
-}
 
 export function Home() {
   const { t } = useTranslation();
@@ -75,9 +40,6 @@ export function Home() {
     navigate('/practice');
   };
 
-  const scrollToPapers = () =>
-    document.getElementById('papers')?.scrollIntoView({ behavior: 'smooth' });
-
   const steps = [
     { icon: BookOpen, title: t('home.step1Title'), body: t('home.step1Body') },
     { icon: CheckCircle2, title: t('home.step2Title'), body: t('home.step2Body') },
@@ -87,52 +49,6 @@ export function Home() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
-      {/* HERO */}
-      <TopographyBackground
-        interactive
-        levels={13}
-        scale={1.25}
-        speed={0.5}
-        peak={1}
-        className="isolate mt-6 rounded-3xl border border-border bg-linear-to-br from-brand-50 via-card to-paper-100 text-brand-500 shadow-(--shadow-card)"
-      >
-        <div className="relative z-10 px-6 py-14 sm:px-10 sm:py-20">
-          <motion.div
-            initial={reduce || hasBooted() ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="max-w-2xl"
-          >
-            <span className="inline-flex items-center gap-2 rounded-full border border-brand-300 bg-brand-50 px-3 py-1 text-xs font-semibold tracking-wide text-brand-600">
-              <GraduationCap className="size-4" />
-              {t('home.eyebrow')}
-            </span>
-            <h1 className="mt-5 font-display text-4xl leading-[1.08] font-bold text-foreground text-balance sm:text-5xl md:text-6xl">
-              {t('home.title')}
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg">
-              {t('home.subtitle')}
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <LiquidButton
-                onClick={scrollToPapers}
-                className="h-12 gap-2 rounded-full px-7 text-base font-semibold text-white shadow-[0_14px_32px_-12px_rgba(37,99,235,0.65)] hover:text-white [--liquid-button-background-color:var(--color-brand-500)] [--liquid-button-color:var(--color-ink-900)]"
-              >
-                {t('home.cta')}
-                <ArrowRight className="size-5" strokeWidth={2.4} />
-              </LiquidButton>
-            </div>
-
-            <div className="mt-10 flex flex-wrap gap-x-8 gap-y-4">
-              <HeroStat value={PAPERS.length} label={t('home.statPapers')} icon={Library} lang={lang} />
-              <HeroStat value={TOTAL_QUESTIONS} label={t('home.statQuestions')} icon={Layers} lang={lang} />
-              <HeroStat value={SUBJECTS.length} label={t('home.statSubjects')} icon={BookOpen} lang={lang} />
-            </div>
-          </motion.div>
-        </div>
-      </TopographyBackground>
-
       {/* RESUME */}
       {showResume && (
         <motion.div
@@ -194,13 +110,13 @@ export function Home() {
       )}
 
       {/* PAPERS */}
-      <section id="papers" className="scroll-mt-32 pt-14 lg:scroll-mt-24">
+      <section id="papers" className="scroll-mt-32 pt-8 lg:scroll-mt-24">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+            <h1 className="font-display text-3xl font-bold text-foreground sm:text-4xl">
               {t('home.papersTitle')}
-            </h2>
-            <p className="mt-1.5 text-sm text-muted-foreground">
+            </h1>
+            <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">
               {t('home.papersSubtitle')}
             </p>
           </div>

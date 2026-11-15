@@ -32,7 +32,7 @@ const wait = (ms) => page.waitForTimeout(ms);
 await page.goto(BASE, { waitUntil: 'networkidle' });
 await wait(700);
 
-// --- WebGL topography canvas survives repeated live resize ---
+// --- home layout survives repeated live resize ---
 const sizes = [
   [768, 1024],
   [390, 844],
@@ -45,15 +45,21 @@ let resizeOk = true;
 for (const [w, h] of sizes) {
   await page.setViewportSize({ width: w, height: h });
   await wait(350);
-  const dim = await page.evaluate(() => {
-    const c = document.querySelector('canvas');
-    if (!c) return null;
-    const r = c.getBoundingClientRect();
-    return { w: Math.round(r.width), h: Math.round(r.height), bw: c.width, bh: c.height };
+  const layout = await page.evaluate(() => {
+    const heading = document.querySelector('#papers h1');
+    const card = document.querySelector('#papers article');
+    if (!heading || !card) return null;
+    const hr = heading.getBoundingClientRect();
+    const cr = card.getBoundingClientRect();
+    return {
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      headingVisible: hr.width > 0 && hr.height > 0,
+      cardVisible: cr.width > 0 && cr.height > 0,
+    };
   });
-  if (!dim || dim.w <= 0 || dim.h <= 0 || dim.bw <= 0 || dim.bh <= 0) resizeOk = false;
+  if (!layout || layout.overflow > 1 || !layout.headingVisible || !layout.cardVisible) resizeOk = false;
 }
-ok('topography canvas stays sized across 6 live resizes', resizeOk);
+ok('home layout intact across 6 live resizes', resizeOk);
 const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 ok('no horizontal overflow at 320px after resizes', overflow <= 1, `overflow=${overflow}`);
 

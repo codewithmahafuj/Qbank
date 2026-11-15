@@ -15,17 +15,10 @@ export const en = {
     label: 'Language',
   },
   home: {
-    eyebrow: 'Bangladesh Civil Service · Preliminary',
-    title: 'Master the Preliminary, one flip at a time.',
-    subtitle:
-      'Flashcard-style practice for real BCS MCQs. Answer, get instant feedback, then flip the card for a clear explanation — with the interface in Bangla or English.',
-    cta: 'Start practicing',
     resumeTitle: 'Pick up where you left off',
     resumeProgress: '{{done}} of {{total}} answered',
     resumeCta: 'Resume session',
     resumeDiscard: 'Discard',
-    statPapers: 'Papers',
-    statQuestions: 'Questions',
     statSubjects: 'Subjects',
     papersTitle: 'Choose a paper',
     papersSubtitle: 'Real BCS papers, rebuilt as focused flashcard sets.',
