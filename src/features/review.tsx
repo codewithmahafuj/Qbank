@@ -126,7 +126,7 @@ export function Review() {
               {/* timeline rail */}
               <div className="flex flex-col items-center">
                 <span
-                  className="z-10 flex size-9 shrink-0 items-center justify-center rounded-full border-2 bg-card shadow-[var(--shadow-card)]"
+                  className="z-10 flex size-9 shrink-0 items-center justify-center rounded-full border-2 bg-card shadow-(--shadow-card)"
                   style={{ borderColor: badge.tone, color: badge.tone }}
                 >
                   <BadgeIcon className="size-4" strokeWidth={2.6} />

@@ -93,7 +93,7 @@ function NavPills({
               cn(
                 'ring-focus flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap transition-[color,background-color,box-shadow] duration-200',
                 isActive
-                  ? 'bg-card text-foreground shadow-[var(--shadow-card)]'
+                  ? 'bg-card text-foreground shadow-(--shadow-card)'
                   : 'text-muted-foreground hover:text-foreground',
               )
             }
@@ -159,7 +159,7 @@ export function AppHeader() {
               title={t('help.label')}
               className="ring-focus hidden size-10 items-center justify-center rounded-full bg-paper-200 text-muted-foreground transition-colors hover:bg-paper-300/70 hover:text-foreground sm:flex"
             >
-              <Keyboard className="size-[18px]" strokeWidth={2.2} />
+              <Keyboard className="size-4.5" strokeWidth={2.2} />
             </button>
             <LanguageToggle />
           </div>

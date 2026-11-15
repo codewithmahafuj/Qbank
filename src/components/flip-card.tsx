@@ -138,7 +138,7 @@ export function FlipCard({
       {/* corner dog-ear */}
       <span
         aria-hidden="true"
-        className="absolute top-0 right-0 size-8 rounded-tr-[var(--radius-card)]"
+        className="absolute top-0 right-0 size-8 rounded-tr-card"
         style={{
           background: `linear-gradient(225deg, color-mix(in srgb, ${accent} 30%, transparent), transparent 60%)`,
         }}

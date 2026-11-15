@@ -36,10 +36,10 @@ export function EditionCard({
       whileHover={reduce ? undefined : { y: -5 }}
       transition={{ type: 'spring', stiffness: 300, damping: 26 }}
       className={cn(
-        'group relative flex flex-col overflow-hidden rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] transition-[border-color,box-shadow] sm:p-6',
+        'group relative flex flex-col overflow-hidden rounded-2xl border bg-card p-5 shadow-(--shadow-card) transition-[border-color,box-shadow] sm:p-6',
         active
-          ? 'border-brand-300 shadow-[var(--shadow-float)]'
-          : 'border-border hover:border-brand-300 hover:shadow-[var(--shadow-float)]',
+          ? 'border-brand-300 shadow-paper'
+          : 'border-border hover:border-brand-300 hover:shadow-paper',
       )}
     >
       {/* ghost ordinal */}

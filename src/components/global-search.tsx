@@ -172,7 +172,7 @@ export function GlobalSearch({ className }: { className?: string }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.99 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute inset-x-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-pop)]"
+            className="absolute inset-x-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-2xl border border-border bg-card shadow-(--shadow-pop)"
           >
             <div className="flex items-center justify-between border-b border-border px-4 py-2 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
               <span>

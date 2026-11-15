@@ -24,7 +24,7 @@ export function App() {
       <AmbientBackground />
       <AppHeader />
       <ScrollToTop />
-      <main className="pt-[120px] lg:pt-16">
+      <main className="pt-30 lg:pt-16">
         <PageTransition effect="flow">
           <Routes location={location}>
             <Route path="/" element={<Home />} />

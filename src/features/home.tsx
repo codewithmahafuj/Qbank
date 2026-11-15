@@ -93,7 +93,7 @@ export function Home() {
         scale={1.25}
         speed={0.5}
         peak={1}
-        className="isolate mt-6 rounded-3xl border border-border bg-gradient-to-br from-brand-50 via-card to-paper-100 text-brand-500 shadow-[var(--shadow-card)]"
+        className="isolate mt-6 rounded-3xl border border-border bg-linear-to-br from-brand-50 via-card to-paper-100 text-brand-500 shadow-(--shadow-card)"
       >
         <div className="relative z-10 px-6 py-14 sm:px-10 sm:py-20">
           <motion.div
@@ -137,7 +137,7 @@ export function Home() {
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mt-6 overflow-hidden rounded-2xl bg-ink-900 p-4 text-white shadow-[var(--shadow-float)] sm:p-5"
+          className="mt-6 overflow-hidden rounded-2xl bg-ink-900 p-4 text-white shadow-paper sm:p-5"
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
@@ -183,7 +183,7 @@ export function Home() {
           {/* blue gradient progress */}
           <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/12">
             <motion.div
-              className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-500"
+              className="h-full rounded-full bg-linear-to-r from-brand-400 to-brand-500"
               initial={{ width: reduce ? `${resumePct}%` : 0 }}
               animate={{ width: `${resumePct}%` }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}

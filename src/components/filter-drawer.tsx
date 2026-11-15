@@ -109,7 +109,7 @@ export function FilterDrawer({
                 : { type: 'spring', stiffness: 320, damping: 34 }
             }
             className={cn(
-              'absolute flex flex-col border-border bg-card shadow-[var(--shadow-pop)] outline-none',
+              'absolute flex flex-col border-border bg-card shadow-(--shadow-pop) outline-none',
               isDesktop
                 ? 'top-0 right-0 h-full w-[min(420px,100vw)] border-l'
                 : 'inset-x-0 bottom-0 max-h-[86vh] rounded-t-3xl border-t',
