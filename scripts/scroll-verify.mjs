@@ -21,14 +21,18 @@ async function run(width, height, tag) {
   await page.goto(BASE, { waitUntil: 'networkidle' });
   await page.waitForTimeout(700);
 
-  // Scroll to the papers section, let progressive reveal fire
-  await page.locator('#papers').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(900);
-  const cardOpacities = await page.locator('#papers article').evaluateAll((els) =>
+  // Scroll through each paper card so every progressive reveal fires
+  const cards = page.locator('#papers article');
+  const cardCount = await cards.count();
+  for (let i = 0; i < cardCount; i++) {
+    await cards.nth(i).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(450);
+  }
+  const cardOpacities = await cards.evaluateAll((els) =>
     els.map((el) => Number(getComputedStyle(el).opacity)),
   );
-  const cardsVisible = cardOpacities.length === 1 && cardOpacities.every((o) => o > 0.95);
-  console.log(`${cardsVisible ? 'PASS' : 'FAIL'} — ${tag}: paper card revealed on scroll :: ${JSON.stringify(cardOpacities)}`);
+  const cardsVisible = cardOpacities.length === 3 && cardOpacities.every((o) => o > 0.95);
+  console.log(`${cardsVisible ? 'PASS' : 'FAIL'} — ${tag}: paper cards revealed on scroll :: ${JSON.stringify(cardOpacities)}`);
   if (!cardsVisible) fails.push(`${tag} card`);
   await page.screenshot({ path: path.join(SHOTS, `scroll-${tag}-papers.png`) });
 

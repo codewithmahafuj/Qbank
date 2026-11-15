@@ -215,10 +215,14 @@ export function Review() {
                   <span className="text-xs font-semibold tracking-wide text-brand-600 uppercase">
                     {t('review.explanation')}
                   </span>
-                  <RichText
-                    html={q.explanation}
-                    className="mt-1 text-sm leading-relaxed text-muted-foreground"
-                  />
+                  {q.explanation ? (
+                    <RichText
+                      html={q.explanation}
+                      className="mt-1 text-sm leading-relaxed text-muted-foreground"
+                    />
+                  ) : (
+                    <p className="mt-1 text-sm text-muted-foreground">{t('practice.noExplanation')}</p>
+                  )}
                 </div>
               </div>
             </motion.article>

@@ -83,7 +83,7 @@ export function PaperCard({
           <span className="font-semibold text-foreground">
             {fmtInt(present.length, lang)}
           </span>{' '}
-          {t('home.statSubjects').toLowerCase()}
+          {t(present.length === 1 ? 'home.statSubject' : 'home.statSubjects').toLowerCase()}
         </span>
       </div>
 

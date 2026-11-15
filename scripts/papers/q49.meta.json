@@ -1,0 +1,10 @@
+{
+  "id": "bcs-49",
+  "ordinal": 49,
+  "label": { "en": "49th BCS", "bn": "৪৯তম বিসিএস" },
+  "subjectOverrides": {
+    "29": "MATHEMATICAL-REASONING",
+    "60": "ENGLISH-LANGUAGE",
+    "71": "ENGLISH-LANGUAGE"
+  }
+}

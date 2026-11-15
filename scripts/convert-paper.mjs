@@ -207,9 +207,9 @@ const body = questions
   .map((q) => {
     const lines = [
       '    {',
-      `      id: '${meta.id.replace('bcs-', 'q')}-${pad(q.number)}',`,
+      `      id: ${JSON.stringify(`${meta.id.replace('bcs-', 'q')}-${pad(q.number)}`)},`,
       `      number: ${q.number},`,
-      `      subject: '${q.subject}',`,
+      `      subject: ${JSON.stringify(q.subject)},`,
       `      answer: ${q.answer === null ? 'null' : q.answer},`,
       `      prompt: ${JSON.stringify(q.prompt)},`,
       `      promptText: ${JSON.stringify(q.promptText)},`,

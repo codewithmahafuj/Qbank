@@ -206,10 +206,14 @@ export function FlipCard({
         <h3 className="font-display text-sm font-semibold tracking-wide text-brand-600 uppercase">
           {t('practice.explanation')}
         </h3>
-        <RichText
-          html={question.explanation}
-          className="mt-2 text-[15px] leading-relaxed text-paper-ink/90 text-pretty sm:text-base"
-        />
+        {question.explanation ? (
+          <RichText
+            html={question.explanation}
+            className="mt-2 text-[15px] leading-relaxed text-paper-ink/90 text-pretty sm:text-base"
+          />
+        ) : (
+          <p className="mt-2 text-sm text-paper-muted">{t('practice.noExplanation')}</p>
+        )}
       </div>
 
       <div className="mt-auto pt-6">

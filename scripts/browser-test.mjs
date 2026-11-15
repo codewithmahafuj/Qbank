@@ -16,7 +16,7 @@ const paperSrc = readFileSync(
   path.join(__dirname, '../src/data/papers/Q50.ts'),
   'utf8',
 );
-const QS = [...paperSrc.matchAll(/id: '(q50-\d+)',\s*number: (\d+),\s*subject: '([^']+)',\s*answer: (null|\d),/g)].map(
+const QS = [...paperSrc.matchAll(/id: ["'](q50-\d+)["'],\s*number: (\d+),\s*subject: ["']([^"']+)["'],\s*answer: (null|\d),/g)].map(
   (m) => ({ id: m[1], number: Number(m[2]), subject: m[3], answer: m[4] === 'null' ? null : Number(m[4]) }),
 );
 const IDS = QS.map((q) => q.id);
@@ -32,6 +32,43 @@ const Q_MATH = { query: 'সমান্তরাল', number: 53 };
 const Q_GEO = { query: 'ভঙ্গিল', number: 111 };
 const Q_TABLE = { query: 'এপিকালচার', number: 14 };
 const Q_IMG = { query: 'মিনিটের কাঁটা', number: 200 };
+
+/* ---- second paper: 49th BCS (100 questions, 3 keyless) ---- */
+const paper49Src = readFileSync(
+  path.join(__dirname, '../src/data/papers/Q49.ts'),
+  'utf8',
+);
+const QS49 = [...paper49Src.matchAll(/id: ["'](q49-\d+)["'],\s*number: (\d+),\s*subject: ["']([^"']+)["'],\s*answer: (null|\d),/g)].map(
+  (m) => ({ id: m[1], number: Number(m[2]), subject: m[3], answer: m[4] === 'null' ? null : Number(m[4]) }),
+);
+const IDS49 = QS49.map((q) => q.id);
+const KEY49 = QS49.map((q) => q.answer);
+const TOTAL49 = QS49.length; // 100
+const MATH49 = QS49.filter((q) => q.subject === 'MATHEMATICAL-REASONING').length; // 20
+const SUBJ49 = new Set(QS49.map((q) => q.subject)).size; // 7
+// Q49-unique queries (verified absent from Q50, single match in Q49)
+const Q49_FIRST = { query: 'নর্থ আটলান্টিক', number: 1 };
+const Q49_NOKEY = { query: 'despot', number: 48 };
+const Q49_IMG = { query: 'পেরেক', number: 61 };
+
+/* ---- third paper: 47th BCS (200 questions, 12 subjects, 3 keyless) ---- */
+const paper47Src = readFileSync(
+  path.join(__dirname, '../src/data/papers/Q47.ts'),
+  'utf8',
+);
+const QS47 = [...paper47Src.matchAll(/id: ["'](q47-\d+)["'],\s*number: (\d+),\s*subject: ["']([^"']+)["'],\s*answer: (null|\d),/g)].map(
+  (m) => ({ id: m[1], number: Number(m[2]), subject: m[3], answer: m[4] === 'null' ? null : Number(m[4]) }),
+);
+const IDS47 = QS47.map((q) => q.id);
+const KEY47 = QS47.map((q) => q.answer);
+const TOTAL47 = QS47.length; // 200
+const MATH47 = QS47.filter((q) => q.subject === 'MATHEMATICAL-REASONING').length; // 15
+const SUBJ47 = new Set(QS47.map((q) => q.subject)).size; // 12
+// Q47-unique queries (verified single-question matches across all three papers)
+const Q47_FIRST = { query: 'গুরু পুছিঅ', number: 1 };
+const Q47_MATH = { query: 'dot9', number: 161 };
+const Q47_EMPTY = { query: 'বর্গক্ষেত্রের প্রত্যেক', number: 162 };
+const Q47_NOKEY = { query: 'Fordow', number: 110 };
 
 const results = [];
 const consoleErrors = [];
@@ -131,10 +168,11 @@ async function exitAndDiscard(page) {
   }
 }
 
-/** Seed a finished 200-question run: 20 wrong, 8 skipped, 4 ungraded answered. */
-async function seedComplete(page) {
+/** Seed a finished run: ~10% wrong, ~4% skipped, every keyless question answered
+ *  ungraded. Defaults to the 200-question 50th paper; pass Q49 data for the 49th. */
+async function seedComplete(page, { questions = QS, ids = IDS, total = TOTAL, paperId = 'bcs-50' } = {}) {
   const answers = {};
-  QS.forEach((q, i) => {
+  questions.forEach((q, i) => {
     if (i % 25 === 7) return; // skipped
     if (q.answer === null) {
       answers[q.id] = { selectedIndex: 0, correct: null };
@@ -150,11 +188,11 @@ async function seedComplete(page) {
     {
       state: {
         state: {
-          paperId: 'bcs-50',
+          paperId,
           activeSubjects: [],
           shuffle: false,
-          orderedIds: IDS,
-          cursor: TOTAL - 1,
+          orderedIds: ids,
+          cursor: total - 1,
           answers,
           status: 'complete',
           startedAt: now - 1000 * 60 * 42,
@@ -176,10 +214,21 @@ async function seedComplete(page) {
 
   const h1 = await page.locator('h1').first().textContent();
   check('home: papers heading renders', /Choose a paper/.test(h1 || ''), h1);
-  check('home: one paper card', (await page.locator('article').count()) === 1);
+  check('home: three paper cards', (await page.locator('article').count()) === 3);
   check(
-    'home: paper card shows 200 questions',
+    'home: first paper card shows 200 questions',
     await page.locator('article').first().getByText('200', { exact: true }).isVisible(),
+  );
+  check(
+    'home: second paper card is 49th BCS with 100 questions',
+    (await page.locator('article').nth(1).getByText('49th BCS').isVisible()) &&
+      (await page.locator('article').nth(1).getByText('100', { exact: true }).isVisible()),
+  );
+  check(
+    'home: third paper card is 47th BCS with 200 questions and 12 subjects',
+    (await page.locator('article').nth(2).getByText('47th BCS').isVisible()) &&
+      (await page.locator('article').nth(2).getByText('200', { exact: true }).isVisible()) &&
+      (await page.locator('article').nth(2).getByText('12', { exact: true }).isVisible()),
   );
   const headerPos = await page
     .locator('header')
@@ -486,6 +535,204 @@ async function seedComplete(page) {
   await shot(page, '22-practice-image');
   await exitAndDiscard(page);
 
+  /* ------------------------- 49th BCS paper ------------------------- */
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  await wait(page, 800);
+
+  // start the 49th paper from its card (second article)
+  await page.locator('article').nth(1).getByRole('button', { name: /Start/ }).click();
+  await wait(page, 800);
+  check('q49: routed to practice', page.url().includes('/practice'), page.url());
+  check('q49: full deck is 100 cards', await page.getByText('1 / 100').first().isVisible().catch(() => false));
+  const q49Front = await frontText(page);
+  check('q49: Q1 prompt shown verbatim', /নর্থ আটলান্টিক/.test(q49Front || ''), q49Front);
+  check('q49: 4 options', (await page.locator('button[aria-label^="A."], button[aria-label^="B."], button[aria-label^="C."], button[aria-label^="D."]').count()) === 4);
+  await shot(page, '26-q49-practice-front');
+
+  // answer Q1 correctly (key index 2 -> C): lock + green state
+  await option(page, LETTERS[KEY49[0]]).click();
+  await wait(page, 450);
+  check('q49: answer locks with reveal button', await page.getByRole('button', { name: 'Reveal explanation' }).isVisible());
+  const q49CorrectClass = await option(page, LETTERS[KEY49[0]]).getAttribute('class');
+  check('q49: correct option marked green', /border-success/.test(q49CorrectClass || ''), q49CorrectClass);
+
+  // filter drawer reflects the 49th paper's 7 subjects (10 of 17 absent)
+  await page.getByRole('button', { name: 'Subjects' }).click();
+  await wait(page, 600);
+  const drawer49 = page.getByRole('dialog', { name: 'Subjects' });
+  check('q49: filter lists all 17 subjects', (await drawer49.locator('li').count()) === 17);
+  const unavailable49 = await drawer49.locator('button[disabled]').count();
+  check('q49: 10 subjects absent from this paper are disabled', unavailable49 === 17 - SUBJ49, String(unavailable49));
+  check('q49: real per-subject math count (20 Q)', await drawer49.getByRole('button', { name: /Mathematical Reasoning/ }).getByText(`${MATH49} Q`).isVisible());
+  await shot(page, '27-q49-filter-drawer');
+  // narrow to Mathematical Reasoning -> first math card is Q3 with MathML options
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await wait(page, 200);
+  await page.getByRole('button', { name: /Mathematical Reasoning/ }).click();
+  await wait(page, 200);
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await wait(page, 700);
+  check('q49: narrowing reduces deck to 20', await page.getByText(`1 / ${MATH49}`).first().isVisible().catch(() => false));
+  const math49 = await page.evaluate(() => {
+    const face = document.querySelector('[data-face="front"]');
+    const maths = [...face.querySelectorAll('math')];
+    return { count: maths.length, heights: maths.slice(0, 4).map((m) => Math.round(m.getBoundingClientRect().height)) };
+  });
+  check('q49: MathML renders natively in options', math49.count >= 4 && math49.heights.every((h) => h > 8), JSON.stringify(math49));
+  await shot(page, '28-q49-math');
+  await exitAndDiscard(page);
+
+  // keyless question on the 49th paper: neutral chosen state + info notice
+  await searchJump(page, Q49_NOKEY.query);
+  check('q49: keyless jump to Q48', await page.getByText('48 / 100').first().isVisible().catch(() => false));
+  await option(page, 'A').click();
+  await wait(page, 450);
+  const nk49Class = await option(page, 'A').getAttribute('class');
+  check('q49: keyless chosen option uses neutral brand state', /border-brand-500/.test(nk49Class || '') && !/flag-red|border-success/.test(nk49Class || ''), nk49Class);
+  await page.getByRole('button', { name: 'Reveal explanation' }).click();
+  await wait(page, 850);
+  check('q49: keyless back face shows no-official-key notice', await page.getByText('The source paper lists no single correct option', { exact: false }).first().isVisible());
+  await shot(page, '29-q49-nokey');
+  await exitAndDiscard(page);
+
+  // embedded image on the 49th paper survives conversion
+  await searchJump(page, Q49_IMG.query);
+  check('q49: image jump to Q61', await page.getByText('61 / 100').first().isVisible().catch(() => false));
+  await option(page, LETTERS[KEY49[Q49_IMG.number - 1]]).click();
+  await wait(page, 400);
+  await page.getByRole('button', { name: 'Reveal explanation' }).click();
+  await wait(page, 1200);
+  const img49Ok = await page.locator('[data-face="back"] img').first().evaluate((el) => el.complete && el.naturalWidth > 0).catch(() => false);
+  check('q49: embedded explanation image loads', img49Ok === true);
+  await shot(page, '30-q49-image');
+
+  // cross-paper search: from the 49th session, a 50th-only query switches papers
+  const crossCount = await searchJump(page, Q_SEARCH.query);
+  check(
+    'q49: cross-paper search switches to 50th paper',
+    crossCount === 1 && /GHz/.test((await frontText(page)) || '') && (await page.getByText('125 / 200').first().isVisible().catch(() => false)),
+    String(crossCount),
+  );
+  await shot(page, '31-q49-cross-paper-search');
+  await exitAndDiscard(page);
+
+  // seeded finished 49th run: 10 wrong, 4 skipped, 3 keyless -> 78 / 97
+  await seedComplete(page, { questions: QS49, ids: IDS49, total: TOTAL49, paperId: 'bcs-49' });
+  check('q49: completion score ring present', (await page.locator('svg circle').count()) >= 2);
+  check('q49: fireworks active (high accuracy)', (await page.locator('[data-slot="fireworks-background"] canvas').count()) >= 1);
+  check('q49: ungraded note for 3 keyless questions', await page.getByText('3 questions had no official key', { exact: false }).isVisible());
+  check('q49: score 78 out of 97', (await page.getByText('78').first().isVisible()) && (await page.getByText('out of 97').first().isVisible().catch(() => false)));
+  await shot(page, '32-q49-completion');
+  await page.getByRole('button', { name: /Review answers/ }).click();
+  await wait(page, 1200);
+  check('q49: review shows 100 cards', (await page.locator('article').count()) === TOTAL49, String(await page.locator('article').count()));
+  check('q49: review keyless badges present', (await page.getByText('No official key', { exact: true }).count()) >= 3);
+  await page.getByRole('button', { name: /Incorrect/ }).click();
+  await wait(page, 700);
+  check('q49: review incorrect filter shows 10', (await page.locator('article').count()) === 10, String(await page.locator('article').count()));
+  await page.getByRole('button', { name: /Skipped/ }).click();
+  await wait(page, 700);
+  check('q49: review skipped filter shows 4', (await page.locator('article').count()) === 4);
+  await shot(page, '33-q49-review');
+  await page.getByRole('button', { name: 'Back to results' }).click();
+  await wait(page, 600);
+
+  /* ------------------------- 47th BCS paper ------------------------- */
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  await wait(page, 800);
+  await page.locator('article').nth(2).getByRole('button', { name: /Start/ }).click();
+  await wait(page, 800);
+  check('q47: routed to practice', page.url().includes('/practice'), page.url());
+  check('q47: full deck is 200 cards', await page.getByText('1 / 200').first().isVisible().catch(() => false));
+  const q47first = await frontText(page).catch(() => null);
+  check('q47: Q1 bangla literature prompt renders', !!q47first && /গুরু পুছিঅ/.test(q47first), q47first || '(no question)');
+  await shot(page, '36-q47-practice-front');
+  await option(page, LETTERS[KEY47[0]]).click();
+  await wait(page, 400);
+  await page.getByRole('button', { name: 'Reveal explanation' }).click();
+  await wait(page, 850);
+  check('q47: keyed back face shows worked explanation', await page.getByText('প্রকাশ করেন', { exact: false }).first().isVisible());
+  check(
+    'q47: no fallback note when explanation exists',
+    !(await page.getByText('No worked explanation is bundled', { exact: false }).isVisible().catch(() => false)),
+  );
+  await page.getByRole('button', { name: /Back to question/ }).click();
+  await wait(page, 600);
+
+  // MathML section (Q161-175) renders natively
+  const mathCount47 = await searchJump(page, Q47_MATH.query);
+  check('q47: math query is a single match', mathCount47 === 1, String(mathCount47));
+  check('q47: jumped to Q161', await page.getByText('161 / 200').first().isVisible().catch(() => false));
+  const math47front = await page.evaluate(() => {
+    const face = document.querySelector('[data-face="front"]');
+    const maths = [...face.querySelectorAll('math')];
+    return { count: maths.length, heights: maths.slice(0, 4).map((m) => Math.round(m.getBoundingClientRect().height)) };
+  });
+  check('q47: MathML renders on Q161', math47front.count >= 3 && math47front.heights.every((h) => h > 8), JSON.stringify(math47front));
+  await shot(page, '37-q47-math');
+
+  // Q162's source explanation was a figure only -> graceful empty-explanation note
+  await searchJump(page, Q47_EMPTY.query);
+  check('q47: jumped to Q162', await page.getByText('162 / 200').first().isVisible().catch(() => false));
+  await option(page, LETTERS[KEY47[Q47_EMPTY.number - 1]]).click();
+  await wait(page, 400);
+  await page.getByRole('button', { name: 'Reveal explanation' }).click();
+  await wait(page, 850);
+  check('q47: empty explanation shows fallback note', await page.getByText('No worked explanation is bundled', { exact: false }).first().isVisible());
+  check('q47: correct answer still shown on back', await page.getByText('Correct answer', { exact: false }).first().isVisible());
+  await shot(page, '38-q47-empty-explanation');
+  await page.getByRole('button', { name: /Back to question/ }).click();
+  await wait(page, 600);
+
+  // keyless question (source data-answer="Blank") stays ungraded
+  await searchJump(page, Q47_NOKEY.query);
+  check('q47: jumped to keyless Q110', await page.getByText('110 / 200').first().isVisible().catch(() => false));
+  await option(page, 'A').click();
+  await wait(page, 450);
+  const chosen47 = await option(page, 'A').getAttribute('class');
+  check('q47: keyless chosen option uses neutral brand state', /border-brand-500/.test(chosen47 || '') && !/flag-red|border-success/.test(chosen47 || ''), chosen47);
+  await page.getByRole('button', { name: 'Reveal explanation' }).click();
+  await wait(page, 850);
+  check('q47: keyless back face shows no-official-key notice', await page.getByText('The source paper lists no single correct option', { exact: false }).first().isVisible());
+  await shot(page, '39-q47-nokey');
+  await page.getByRole('button', { name: /Back to question/ }).click();
+  await wait(page, 600);
+
+  // filter: 12 of 17 subjects present (5 disabled)
+  await page.getByRole('button', { name: 'Subjects' }).click();
+  await wait(page, 600);
+  const drawer47 = page.getByRole('dialog', { name: 'Subjects' });
+  check('q47: filter lists all 17 subjects', (await drawer47.locator('li').count()) === 17);
+  check('q47: 5 subjects absent are disabled', (await drawer47.locator('button[disabled]').count()) === 17 - SUBJ47, String(await drawer47.locator('button[disabled]').count()));
+  check('q47: math count is 15 Q', await drawer47.getByRole('button', { name: /Mathematical Reasoning/ }).getByText(`${MATH47} Q`).isVisible());
+  check('q47: bangla literature count is 19 Q', await drawer47.getByRole('button', { name: /Bangla Literature/ }).getByText('19 Q').isVisible());
+  await shot(page, '40-q47-filter');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await wait(page, 600);
+  await exitAndDiscard(page);
+
+  // seeded finished 47th run: 20 wrong, 8 skipped, 3 keyless -> 159 / 197
+  await seedComplete(page, { questions: QS47, ids: IDS47, total: TOTAL47, paperId: 'bcs-47' });
+  check('q47: completion score ring present', (await page.locator('svg circle').count()) >= 2);
+  check('q47: fireworks active (high accuracy)', (await page.locator('[data-slot="fireworks-background"] canvas').count()) >= 1);
+  check('q47: ungraded note for 3 keyless questions', await page.getByText('3 questions had no official key', { exact: false }).isVisible());
+  check('q47: score 159 out of 197', (await page.getByText('159').first().isVisible()) && (await page.getByText('out of 197').first().isVisible().catch(() => false)));
+  await shot(page, '41-q47-completion');
+  await page.getByRole('button', { name: /Review answers/ }).click();
+  await wait(page, 1500);
+  check('q47: review shows 200 cards', (await page.locator('article').count()) === TOTAL47, String(await page.locator('article').count()));
+  check('q47: review keyless badges present', (await page.getByText('No official key', { exact: true }).count()) >= 3);
+  check('q47: review shows 8 empty-explanation fallbacks', (await page.getByText('No worked explanation is bundled', { exact: false }).count()) === 8, String(await page.getByText('No worked explanation is bundled', { exact: false }).count()));
+  await page.getByRole('button', { name: /Incorrect/ }).click();
+  await wait(page, 900);
+  check('q47: review incorrect filter shows 20', (await page.locator('article').count()) === 20, String(await page.locator('article').count()));
+  await page.getByRole('button', { name: /Skipped/ }).click();
+  await wait(page, 900);
+  check('q47: review skipped filter shows 8', (await page.locator('article').count()) === 8, String(await page.locator('article').count()));
+  await shot(page, '42-q47-review');
+  await page.getByRole('button', { name: 'Back to results' }).click();
+  await wait(page, 600);
+
   await ctx.close();
 }
 
@@ -581,6 +828,46 @@ async function seedComplete(page) {
   check('mobile: no overflow on MathML question', mathOverflow <= 1, `overflow=${mathOverflow}px`);
   check('mobile: MathML visible', (await page.locator('[data-face="front"] math').count()) >= 3);
   await shot(page, '23-practice-mobile-math');
+
+  // 49th paper card + practice on a narrow viewport
+  await exitAndDiscard(page);
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  await wait(page, 800);
+  check('mobile: three paper cards present', (await page.locator('article').count()) === 3);
+  const cardsOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check('mobile: no overflow with three paper cards', cardsOverflow <= 1, `overflow=${cardsOverflow}px`);
+  await shot(page, '34-q49-home-mobile');
+  await page.locator('article').nth(1).getByRole('button', { name: /Start/ }).click();
+  await wait(page, 800);
+  const q49m = await frontText(page).catch(() => null);
+  check('mobile: 49th paper practice renders', !!q49m && /নর্থ আটলান্টিক/.test(q49m), q49m || '(no question)');
+  check('mobile: 49th deck is 100 cards', await page.getByText('1 / 100').first().isVisible().catch(() => false));
+  const q49mOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check('mobile: no overflow on 49th paper', q49mOverflow <= 1, `overflow=${q49mOverflow}px`);
+  await shot(page, '35-q49-practice-mobile');
+
+  // 47th paper (full 200-card deck) on a narrow viewport
+  await exitAndDiscard(page);
+  await page.goto(BASE, { waitUntil: 'networkidle' });
+  await wait(page, 800);
+  await page.locator('article').nth(2).getByRole('button', { name: /Start/ }).click();
+  await wait(page, 800);
+  check('mobile: 47th deck is 200 cards', await page.getByText('1 / 200').first().isVisible().catch(() => false));
+  const q47m = await frontText(page).catch(() => null);
+  check('mobile: 47th Q1 renders', !!q47m && /গুরু পুছিঅ/.test(q47m), q47m || '(no question)');
+  const q47mOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check('mobile: no overflow on 47th paper', q47mOverflow <= 1, `overflow=${q47mOverflow}px`);
+  await shot(page, '43-q47-practice-mobile');
+  await page.getByRole('combobox', { name: 'Search questions' }).click();
+  await wait(page, 300);
+  await page.getByRole('combobox', { name: 'Search questions' }).fill(Q47_MATH.query);
+  await wait(page, 350);
+  await page.getByRole('option').first().click();
+  await wait(page, 900);
+  check('mobile: 47th MathML visible', (await page.locator('[data-face="front"] math').count()) >= 3);
+  const q47mMathOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check('mobile: no overflow on 47th math question', q47mMathOverflow <= 1, `overflow=${q47mMathOverflow}px`);
+  await shot(page, '44-q47-math-mobile');
 
   await ctx.close();
 }

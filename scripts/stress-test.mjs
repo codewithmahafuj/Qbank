@@ -10,7 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /* Real answer key parsed from the generated paper module */
 const paperSrc = readFileSync(path.join(__dirname, '../src/data/papers/Q50.ts'), 'utf8');
-const QS = [...paperSrc.matchAll(/id: '(q50-\d+)',\s*number: (\d+),\s*subject: '([^']+)',\s*answer: (null|\d),/g)].map(
+const QS = [...paperSrc.matchAll(/id: ["'](q50-\d+)["'],\s*number: (\d+),\s*subject: ["']([^"']+)["'],\s*answer: (null|\d),/g)].map(
   (m) => ({ number: Number(m[2]), subject: m[3], answer: m[4] === 'null' ? null : Number(m[4]) }),
 );
 const GEO = QS.filter((q) => q.subject === 'GEOGRAPHY-ENVIRONMENT-AND-DIGESTER-MANAGEMENT');
