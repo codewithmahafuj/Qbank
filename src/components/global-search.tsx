@@ -4,9 +4,9 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Search, CornerDownLeft, SearchX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { EDITIONS } from '@/data/editions';
+import { PAPERS } from '@/data/papers';
 import { SUBJECT_MAP } from '@/data/subjects';
-import type { Edition, Question } from '@/data/types';
+import type { Paper, Question } from '@/data/types';
 import { useLanguage } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { pick } from '@/lib/format';
@@ -14,22 +14,21 @@ import { useSession } from '@/store/session';
 import { subjectColor } from './subject-icon';
 
 interface Entry {
-  edition: Edition;
+  paper: Paper;
   question: Question;
   haystack: string;
 }
 
-const INDEX: Entry[] = EDITIONS.flatMap((edition) =>
-  edition.questions.map((question) => {
+const INDEX: Entry[] = PAPERS.flatMap((paper) =>
+  paper.questions.map((question) => {
     const subject = SUBJECT_MAP[question.subject];
     return {
-      edition,
+      paper,
       question,
       haystack: [
-        question.prompt.en,
-        question.prompt.bn,
-        question.explanation.en,
-        question.explanation.bn,
+        question.promptText,
+        question.optionsText.join(' '),
+        question.explanationText,
         subject.label.en,
         subject.label.bn,
       ]
@@ -103,7 +102,7 @@ export function GlobalSearch({ className }: { className?: string }) {
   }, [active, open]);
 
   const choose = (entry: Entry) => {
-    focusQuestion(entry.edition.id, entry.question.id);
+    focusQuestion(entry.paper.id, entry.question.id);
     setOpen(false);
     setQuery('');
     inputRef.current?.blur();
@@ -229,11 +228,11 @@ export function GlobalSearch({ className }: { className?: string }) {
                       />
                       <span className="min-w-0 flex-1">
                         <span className="line-clamp-1 block text-sm font-medium text-foreground">
-                          {pick(entry.question.prompt, lang)}
+                          {entry.question.promptText}
                         </span>
                         <span className="mt-0.5 line-clamp-1 block text-[11px] text-muted-foreground">
                           {pick(subject.short ?? subject.label, lang)} ·{' '}
-                          {pick(entry.edition.label, lang)}
+                          {pick(entry.paper.label, lang)}
                         </span>
                       </span>
                     </button>

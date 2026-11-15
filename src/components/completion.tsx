@@ -17,7 +17,7 @@ import { useTranslation } from 'react-i18next';
 
 import { FireworksBackground } from '@/components/animate-ui/backgrounds/fireworks';
 import { LiquidButton } from '@/components/animate-ui/buttons/liquid';
-import { getEdition } from '@/data/editions';
+import { getPaper } from '@/data/papers';
 import { SUBJECTS, SUBJECT_MAP } from '@/data/subjects';
 import type { Lang, SubjectId } from '@/data/types';
 import { useLanguage } from '@/i18n';
@@ -144,21 +144,22 @@ export function Completion() {
 
   const state = useSession();
   const stats = selectStats(state);
-  const edition = getEdition(state.editionId);
+  const paper = getPaper(state.paperId);
   const restart = useSession((s) => s.restart);
 
   const duration = splitDuration(
     (state.completedAt ?? Date.now()) - (state.startedAt ?? Date.now()),
   );
-  const perfect = stats.correct === stats.total && stats.total > 0;
+  const perfect =
+    stats.correct > 0 && stats.incorrect === 0 && stats.skipped === 0;
   const celebrate = stats.accuracy >= 0.7;
 
   const breakdown = React.useMemo(() => {
     const map = new Map<SubjectId, { total: number; correct: number }>();
-    const questions = edition?.questions ?? [];
+    const questions = paper?.questions ?? [];
     for (const id of state.orderedIds) {
       const q = questions.find((x) => x.id === id);
-      if (!q) continue;
+      if (!q || q.answer === null) continue;
       const entry = map.get(q.subject) ?? { total: 0, correct: 0 };
       entry.total++;
       if (state.answers[id]?.correct) entry.correct++;
@@ -168,7 +169,7 @@ export function Completion() {
       subject: s.id,
       ...map.get(s.id)!,
     }));
-  }, [edition, state.orderedIds, state.answers]);
+  }, [paper, state.orderedIds, state.answers]);
 
   const timeLabel = `${fmtInt(duration.minutes, lang)}${t('common.min')} ${fmtInt(duration.seconds, lang)}${t('common.sec')}`;
 
@@ -212,7 +213,7 @@ export function Completion() {
           </h1>
           <p className="relative mt-1.5 text-sm text-white/60">
             {perfect ? t('completion.perfect') : t('completion.subtitle')}
-            {edition ? ` · ${pick(edition.label, lang)}` : ''}
+            {paper ? ` · ${pick(paper.label, lang)}` : ''}
           </p>
         </div>
 
@@ -237,6 +238,11 @@ export function Completion() {
             {t('completion.time')}: <span className="font-medium text-foreground">{timeLabel}</span>
           </span>
           <span>{t('completion.negative')}</span>
+          {stats.ungraded > 0 && (
+            <span className="w-full text-info sm:w-auto">
+              {t('completion.ungraded', { count: fmtInt(stats.ungraded, lang) })}
+            </span>
+          )}
         </div>
 
         {/* subject breakdown */}

@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Check, ListChecks, Minus, Shuffle, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { getEdition } from '@/data/editions';
+import { getPaper } from '@/data/papers';
 import { SUBJECTS } from '@/data/subjects';
 import type { SubjectId } from '@/data/types';
 import { useMediaQuery } from '@/hooks/use-media-query';
@@ -29,25 +29,25 @@ export function FilterDrawer({
   const isDesktop = useMediaQuery('(min-width: 640px)');
   const panelRef = React.useRef<HTMLDivElement>(null);
 
-  const editionId = useSession((s) => s.editionId);
+  const paperId = useSession((s) => s.paperId);
   const activeSubjects = useSession((s) => s.activeSubjects);
   const shuffle = useSession((s) => s.shuffle);
   const applySubjects = useSession((s) => s.applySubjects);
   const setShuffle = useSession((s) => s.setShuffle);
 
-  const edition = getEdition(editionId);
+  const paper = getPaper(paperId);
   const present = React.useMemo(() => {
-    const ids = new Set(edition?.questions.map((q) => q.subject));
+    const ids = new Set(paper?.questions.map((q) => q.subject));
     return SUBJECTS.filter((s) => ids.has(s.id));
-  }, [edition]);
+  }, [paper]);
 
   const counts = React.useMemo(() => {
     const map = new Map<SubjectId, number>();
-    edition?.questions.forEach((q) =>
+    paper?.questions.forEach((q) =>
       map.set(q.subject, (map.get(q.subject) ?? 0) + 1),
     );
     return map;
-  }, [edition]);
+  }, [paper]);
 
   const [selected, setSelected] = React.useState<Set<SubjectId>>(new Set());
   const [shuffleDraft, setShuffleDraft] = React.useState(shuffle);

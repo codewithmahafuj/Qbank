@@ -1,9 +1,19 @@
 import { chromium } from 'playwright-core';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 
 const EXE =
   'C:/Users/Robo/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe';
 const BASE = process.env.QBANK_BASE || 'http://localhost:5174/';
-const KEY45 = [0, 1, 0, 3, 1, 0, 1, 0, 1, 2, 0, 0];
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+/* Real answer key parsed from the generated paper module */
+const paperSrc = readFileSync(path.join(__dirname, '../src/data/papers/Q50.ts'), 'utf8');
+const QS = [...paperSrc.matchAll(/id: '(q50-\d+)',\s*number: (\d+),\s*subject: '([^']+)',\s*answer: (null|\d),/g)].map(
+  (m) => ({ number: Number(m[2]), subject: m[3], answer: m[4] === 'null' ? null : Number(m[4]) }),
+);
+const GEO = QS.filter((q) => q.subject === 'GEOGRAPHY-ENVIRONMENT-AND-DIGESTER-MANAGEMENT');
 const LETTERS = ['A', 'B', 'C', 'D'];
 
 const browser = await chromium.launch({ executablePath: EXE, headless: true });
@@ -47,11 +57,11 @@ ok('topography canvas stays sized across 6 live resizes', resizeOk);
 const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 ok('no horizontal overflow at 320px after resizes', overflow <= 1, `overflow=${overflow}`);
 
-// --- repeated interaction: answer/flip/navigate back-and-forth, then full completion ---
+// --- repeated interaction: answer/flip/navigate back-and-forth on the 200-card deck ---
 await page.locator('article').first().getByRole('button', { name: /Start|Resume/ }).click();
 await wait(700);
 
-// stress: flip back and forth + prev/next without answering (skip navigation)
+// stress: rapid prev/next without answering (bar mode: assert via position text)
 for (let i = 0; i < 4; i++) {
   await page.keyboard.press('ArrowRight');
   await wait(180);
@@ -60,40 +70,49 @@ for (let i = 0; i < 4; i++) {
   await page.keyboard.press('ArrowLeft');
   await wait(180);
 }
-const currentLabel = await page.locator('[aria-current="step"]').getAttribute('aria-label');
-ok('rapid prev/next navigation stable (back at Q1)', /^Question 1\b/.test(currentLabel || ''), currentLabel || '');
+ok('rapid prev/next navigation stable (back at Q1)', await page.getByText('1 / 200').first().isVisible().catch(() => false));
 
-// answer all correctly, flipping each card open+closed to stress the 3D loop
-for (let i = 0; i < 12; i++) {
-  await page.locator(`button[aria-label^="${LETTERS[KEY45[i]]}."]`).click();
-  await wait(160);
-  await page.keyboard.press('f'); // flip to back
-  await wait(220);
-  await page.keyboard.press('f'); // flip to front
-  await wait(220);
-  if (i < 11) {
-    await page.getByRole('button', { name: /^Next/ }).click();
-    await wait(260);
+// narrow to the 5-question Geography deck for two full completion loops
+await page.getByRole('button', { name: 'Subjects' }).click();
+await wait(600);
+await page.getByRole('button', { name: 'Clear' }).click();
+await wait(200);
+await page.getByRole('button', { name: /Geography/ }).click();
+await wait(200);
+await page.getByRole('button', { name: 'Apply' }).click();
+await wait(700);
+ok('geography deck has 5 cards', await page.getByText(`1 / ${GEO.length}`).first().isVisible().catch(() => false), `geo=${GEO.length}`);
+
+async function completeDeck({ flipEach }) {
+  for (let i = 0; i < GEO.length; i++) {
+    await page.locator(`button[aria-label^="${LETTERS[GEO[i].answer]}."]`).click();
+    await wait(flipEach ? 160 : 120);
+    if (flipEach) {
+      await page.keyboard.press('f');
+      await wait(220);
+      await page.keyboard.press('f');
+      await wait(220);
+    }
+    if (i < GEO.length - 1) {
+      await page.getByRole('button', { name: /^Next/ }).click();
+      await wait(flipEach ? 260 : 200);
+    }
   }
+  await page.getByRole('button', { name: /Finish/ }).click();
+  await wait(1000);
 }
-await page.getByRole('button', { name: /Finish/ }).click();
-await wait(1000);
+
+// run 1: flip every card open+closed to stress the 3D loop
+await completeDeck({ flipEach: true });
 const fw1 = await page.locator('[data-slot="fireworks-background"] canvas').count();
 ok('completion fireworks canvas present (run 1)', fw1 === 1, `count=${fw1}`);
+const perfectNote = await page.getByText('A clean sweep', { exact: false }).isVisible().catch(() => false);
+ok('perfect run recognised (5/5 correct)', perfectNote);
 
 // --- replay: practice again -> complete again, ensure no duplicated canvas/loops ---
 await page.getByRole('button', { name: /Practice again/ }).click();
 await wait(700);
-for (let i = 0; i < 12; i++) {
-  await page.locator(`button[aria-label^="${LETTERS[KEY45[i]]}."]`).click();
-  await wait(120);
-  if (i < 11) {
-    await page.getByRole('button', { name: /^Next/ }).click();
-    await wait(200);
-  }
-}
-await page.getByRole('button', { name: /Finish/ }).click();
-await wait(1000);
+await completeDeck({ flipEach: false });
 const fw2 = await page.locator('[data-slot="fireworks-background"] canvas').count();
 ok('replay completion has exactly one fireworks canvas (no duplication)', fw2 === 1, `count=${fw2}`);
 const ringCount = await page.locator('svg circle').count();

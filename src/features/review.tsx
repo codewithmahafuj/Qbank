@@ -1,14 +1,15 @@
 import * as React from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowLeft, Check, Circle, X } from 'lucide-react';
+import { ArrowLeft, Check, Circle, HelpCircle, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { RichText } from '@/components/rich-text';
 import { SubjectChip } from '@/components/subject-chip';
-import { getEdition } from '@/data/editions';
+import { getPaper } from '@/data/papers';
 import { useLanguage } from '@/i18n';
 import { buttonStyles } from '@/lib/button-styles';
-import { fmtInt, pick, pickList } from '@/lib/format';
+import { fmtInt } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/store/session';
 
@@ -23,23 +24,27 @@ export function Review() {
   const reduce = useReducedMotion();
 
   const status = useSession((s) => s.status);
-  const editionId = useSession((s) => s.editionId);
+  const paperId = useSession((s) => s.paperId);
   const orderedIds = useSession((s) => s.orderedIds);
   const answers = useSession((s) => s.answers);
-  const edition = getEdition(editionId);
+  const paper = getPaper(paperId);
 
   const [tab, setTab] = React.useState<Tab>('all');
 
-  if (status !== 'complete' || !edition) {
+  if (status !== 'complete' || !paper) {
     return <Navigate to={status === 'idle' ? '/' : '/practice'} replace />;
   }
 
   const letters = lang === 'bn' ? BN_LETTERS : EN_LETTERS;
   const items = orderedIds
     .map((id) => {
-      const q = edition.questions.find((x) => x.id === id)!;
+      const q = paper.questions.find((x) => x.id === id)!;
       const a = answers[id] ?? null;
-      const state: Tab = !a ? 'skipped' : a.correct ? 'all' : 'incorrect';
+      const state: Tab = !a
+        ? 'skipped'
+        : a.correct === false
+          ? 'incorrect'
+          : 'all';
       return { q, a, state };
     })
     .filter((x) => x.q);
@@ -105,14 +110,15 @@ export function Review() {
           </div>
         )}
         {visible.map(({ q, a, state }, i) => {
-          const options = pickList(q.options, lang);
           const isLast = i === visible.length - 1;
           const badge =
             state === 'skipped'
               ? { icon: Circle, tone: 'var(--color-muted-foreground)', label: t('practice.skipped') }
-              : a?.correct
-                ? { icon: Check, tone: 'var(--color-success)', label: t('practice.correct') }
-                : { icon: X, tone: 'var(--color-flag-red)', label: t('practice.incorrect') };
+              : a?.correct === null
+                ? { icon: HelpCircle, tone: 'var(--color-info)', label: t('practice.noKey') }
+                : a?.correct
+                  ? { icon: Check, tone: 'var(--color-success)', label: t('practice.correct') }
+                  : { icon: X, tone: 'var(--color-flag-red)', label: t('practice.incorrect') };
           const BadgeIcon = badge.icon;
           return (
             <motion.article
@@ -138,7 +144,7 @@ export function Review() {
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span className="font-display text-sm font-bold text-muted-foreground">
-                      {fmtInt(orderedIds.indexOf(q.id) + 1, lang)}
+                      {fmtInt(q.number, lang)}
                     </span>
                     <SubjectChip id={q.subject} lang={lang} size="sm" />
                   </div>
@@ -154,30 +160,47 @@ export function Review() {
                   </span>
                 </div>
 
-                <h3 className="mt-3 font-display text-lg leading-snug font-bold text-foreground">
-                  {pick(q.prompt, lang)}
-                </h3>
+                <RichText
+                  html={q.prompt}
+                  className="mt-3 font-display text-lg leading-snug font-bold text-foreground"
+                />
 
                 <div className="mt-3 flex flex-col gap-1.5 text-sm">
-                  <div className="flex items-start gap-2">
-                    <span className="mt-0.5 shrink-0 text-xs font-semibold tracking-wide text-success uppercase">
-                      {t('review.correctAnswer')}
-                    </span>
-                    <span className="text-foreground">
-                      <span className="font-semibold">{letters[q.answer]}.</span>{' '}
-                      {options[q.answer]}
-                    </span>
-                  </div>
-                  {state === 'incorrect' && a && (
+                  {q.answer === null ? (
                     <div className="flex items-start gap-2">
-                      <span className="mt-0.5 shrink-0 text-xs font-semibold tracking-wide text-flag-red uppercase">
-                        {t('review.yourAnswer')}
+                      <span className="mt-0.5 shrink-0 text-xs font-semibold tracking-wide text-info uppercase">
+                        {t('practice.noKey')}
                       </span>
                       <span className="text-muted-foreground">
+                        {t('practice.noKeyBody')}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex items-start gap-2">
+                      <span className="mt-0.5 shrink-0 text-xs font-semibold tracking-wide text-success uppercase">
+                        {t('review.correctAnswer')}
+                      </span>
+                      <span className="min-w-0 text-foreground">
+                        <span className="font-semibold">{letters[q.answer]}.</span>{' '}
+                        <RichText as="span" html={q.options[q.answer] ?? ''} />
+                      </span>
+                    </div>
+                  )}
+                  {a && (state === 'incorrect' || a.correct === null) && (
+                    <div className="flex items-start gap-2">
+                      <span
+                        className={cn(
+                          'mt-0.5 shrink-0 text-xs font-semibold tracking-wide uppercase',
+                          state === 'incorrect' ? 'text-flag-red' : 'text-muted-foreground',
+                        )}
+                      >
+                        {t('review.yourAnswer')}
+                      </span>
+                      <span className="min-w-0 text-muted-foreground">
                         <span className="font-semibold">
                           {letters[a.selectedIndex ?? 0]}.
                         </span>{' '}
-                        {options[a.selectedIndex ?? 0]}
+                        <RichText as="span" html={q.options[a.selectedIndex ?? 0] ?? ''} />
                       </span>
                     </div>
                   )}
@@ -192,9 +215,10 @@ export function Review() {
                   <span className="text-xs font-semibold tracking-wide text-brand-600 uppercase">
                     {t('review.explanation')}
                   </span>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                    {pick(q.explanation, lang)}
-                  </p>
+                  <RichText
+                    html={q.explanation}
+                    className="mt-1 text-sm leading-relaxed text-muted-foreground"
+                  />
                 </div>
               </div>
             </motion.article>

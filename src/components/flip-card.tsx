@@ -1,48 +1,27 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Check, RotateCw, Undo2 } from 'lucide-react';
+import { Check, HelpCircle, RotateCw, Undo2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import type { Difficulty, Lang, Question } from '@/data/types';
+import type { Lang, Question } from '@/data/types';
 import type { AnswerState } from '@/store/session';
-import { pick, pickList } from '@/lib/format';
+import { fmtInt } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { OptionCard, type OptionState } from './option-card';
+import { RichText } from './rich-text';
 import { SubjectChip } from './subject-chip';
 import { subjectColor } from './subject-icon';
 
 const EN_LETTERS = ['A', 'B', 'C', 'D'];
 const BN_LETTERS = ['ক', 'খ', 'গ', 'ঘ'];
-const DIFF_LEVEL: Record<Difficulty, number> = { easy: 1, medium: 2, hard: 3 };
-
-function DifficultyMeter({ level, lang }: { level: Difficulty; lang: Lang }) {
-  const { t } = useTranslation();
-  const n = DIFF_LEVEL[level];
-  return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-paper-muted">
-      <span className="flex items-center gap-0.5" aria-hidden="true">
-        {[0, 1, 2].map((i) => (
-          <span
-            key={i}
-            className={cn(
-              'h-1.5 w-4 rounded-full',
-              i < n ? 'bg-brand-500' : 'bg-paper-ink/15',
-            )}
-          />
-        ))}
-      </span>
-      {t(`difficulty.${level}`)}
-      <span className="sr-only">{lang}</span>
-    </span>
-  );
-}
 
 function optionStateFor(
   i: number,
-  answer: number,
+  answer: number | null,
   selected: number | null,
   answered: boolean,
 ): OptionState {
   if (!answered) return 'idle';
+  if (answer === null) return i === selected ? 'chosen' : 'muted';
   if (i === answer) return i === selected ? 'correct' : 'reveal';
   if (i === selected) return 'incorrect';
   return 'muted';
@@ -66,8 +45,7 @@ export function FlipCard({
   const { t } = useTranslation();
   const reduce = useReducedMotion();
   const answered = answer != null;
-  const options = pickList(question.options, lang);
-  const correctText = options[question.answer] ?? '';
+  const options = question.options;
   const letters = lang === 'bn' ? BN_LETTERS : EN_LETTERS;
   const accent = subjectColor(question.subject);
 
@@ -82,21 +60,23 @@ export function FlipCard({
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <SubjectChip id={question.subject} lang={lang} />
-        <span className="shrink-0">
-          <DifficultyMeter level={question.difficulty} lang={lang} />
+        <span className="shrink-0 rounded-full bg-paper-ink/6 px-2.5 py-1 text-xs font-semibold text-paper-muted">
+          {t('practice.questionLabel', { index: fmtInt(question.number, lang) })}
         </span>
       </div>
 
-      <h2 className="font-display text-xl leading-snug font-bold text-paper-ink text-balance sm:text-2xl">
-        {pick(question.prompt, lang)}
-      </h2>
+      <RichText
+        html={question.prompt}
+        className="font-display text-xl leading-snug font-bold text-paper-ink text-balance sm:text-2xl"
+      />
 
       <div className="mt-5 grid gap-2.5">
-        {options.map((text, i) => (
+        {options.map((html, i) => (
           <div key={i} onClick={(e) => e.stopPropagation()}>
             <OptionCard
               index={i}
-              text={text}
+              text={html}
+              label={question.optionsText[i] ?? ''}
               lang={lang}
               state={optionStateFor(i, question.answer, answer?.selectedIndex ?? null, answered)}
               disabled={answered}
@@ -160,30 +140,57 @@ export function FlipCard({
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <SubjectChip id={question.subject} lang={lang} />
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-success/15 px-2.5 py-1 text-xs font-semibold text-success">
-          <Check className="size-3.5" strokeWidth={3} />
-          {t('practice.correctAnswer')}
-        </span>
+        {question.answer === null ? (
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-info/15 px-2.5 py-1 text-xs font-semibold text-info">
+            <HelpCircle className="size-3.5" strokeWidth={2.6} />
+            {t('practice.noKey')}
+          </span>
+        ) : (
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-success/15 px-2.5 py-1 text-xs font-semibold text-success">
+            <Check className="size-3.5" strokeWidth={3} />
+            {t('practice.correctAnswer')}
+          </span>
+        )}
       </div>
 
-      <div className="rounded-2xl border-2 border-success bg-success/10 p-4">
-        <div className="flex items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-success text-sm font-bold text-white">
-            {letters[question.answer]}
-          </span>
-          <span className="text-lg font-semibold text-paper-ink">
-            {correctText}
-          </span>
+      {question.answer === null ? (
+        <div className="rounded-2xl border-2 border-info bg-info/10 p-4">
+          <p className="text-sm leading-relaxed font-medium text-paper-ink">
+            {t('practice.noKeyBody')}
+          </p>
         </div>
-      </div>
+      ) : (
+        <div className="rounded-2xl border-2 border-success bg-success/10 p-4">
+          <div className="flex items-center gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-success text-sm font-bold text-white">
+              {letters[question.answer]}
+            </span>
+            <RichText
+              as="span"
+              html={options[question.answer] ?? ''}
+              className="text-lg font-semibold text-paper-ink"
+            />
+          </div>
+        </div>
+      )}
 
-      {answered && answer?.selectedIndex !== question.answer && (
+      {answered && question.answer !== null && answer?.selectedIndex !== question.answer && (
         <p className="mt-3 flex items-center gap-2 text-sm text-paper-muted">
           <span className="inline-flex items-center gap-1.5 rounded-md bg-flag-red/12 px-2 py-0.5 font-medium text-flag-red">
             {t('practice.yourAnswer')}: {letters[answer?.selectedIndex ?? 0]}
           </span>
           <span className="truncate">
-            {options[answer?.selectedIndex ?? 0]}
+            {question.optionsText[answer?.selectedIndex ?? 0]}
+          </span>
+        </p>
+      )}
+      {answered && question.answer === null && (
+        <p className="mt-3 flex items-center gap-2 text-sm text-paper-muted">
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-paper-ink/8 px-2 py-0.5 font-medium text-paper-ink">
+            {t('practice.yourAnswer')}: {letters[answer?.selectedIndex ?? 0]}
+          </span>
+          <span className="truncate">
+            {question.optionsText[answer?.selectedIndex ?? 0]}
           </span>
         </p>
       )}
@@ -192,9 +199,10 @@ export function FlipCard({
         <h3 className="font-display text-sm font-semibold tracking-wide text-brand-600 uppercase">
           {t('practice.explanation')}
         </h3>
-        <p className="mt-2 text-[15px] leading-relaxed text-paper-ink/90 text-pretty sm:text-base">
-          {pick(question.explanation, lang)}
-        </p>
+        <RichText
+          html={question.explanation}
+          className="mt-2 text-[15px] leading-relaxed text-paper-ink/90 text-pretty sm:text-base"
+        />
       </div>
 
       <div className="mt-auto pt-6">

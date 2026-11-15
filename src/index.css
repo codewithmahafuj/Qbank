@@ -291,6 +291,65 @@
   .scrollbar-none::-webkit-scrollbar {
     display: none;
   }
+
+  /* Paper content prose — question HTML keeps its own language and markup */
+  .rich-text {
+    overflow-wrap: break-word;
+  }
+  .rich-text > :first-child {
+    margin-top: 0;
+  }
+  .rich-text > :last-child {
+    margin-bottom: 0;
+  }
+  .rich-text :where(p, ul, ol, blockquote) {
+    margin: 0.5em 0;
+  }
+  .rich-text :where(div) {
+    margin: 0;
+  }
+  .rich-text :where(div + div, div + p, p + div) {
+    margin-top: 0.5em;
+  }
+  .rich-text :where(ul) {
+    list-style: disc;
+    padding-left: 1.3em;
+  }
+  .rich-text :where(ol) {
+    list-style: decimal;
+    padding-left: 1.3em;
+  }
+  .rich-text :where(strong, b) {
+    font-weight: 700;
+  }
+  .rich-text :where(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75em 0;
+    font-size: 0.95em;
+  }
+  .rich-text :where(th, td) {
+    border: 1px solid color-mix(in srgb, var(--color-paper-ink) 24%, transparent);
+    padding: 0.45em 0.7em;
+    text-align: left;
+    vertical-align: top;
+  }
+  .rich-text :where(tr:first-child td, th) {
+    background: var(--color-paper-100);
+  }
+  .rich-text :where(img) {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+    margin: 0.5em 0;
+    vertical-align: middle;
+    border: 1px solid var(--color-paper-200);
+    border-radius: 0.75rem;
+    background: #fff;
+  }
+  .rich-text :where(math) {
+    font-size: 1.06em;
+  }
 }
 
 /* Ambient motion ---------------------------------------------------- */

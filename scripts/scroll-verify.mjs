@@ -21,21 +21,20 @@ async function run(width, height, tag) {
   await page.goto(BASE, { waitUntil: 'networkidle' });
   await page.waitForTimeout(700);
 
-  // Scroll to editions, let progressive reveal fire
-  await page.locator('#editions').scrollIntoViewIfNeeded();
+  // Scroll to the papers section, let progressive reveal fire
+  await page.locator('#papers').scrollIntoViewIfNeeded();
   await page.waitForTimeout(900);
-  const cardOpacities = await page.locator('#editions article').evaluateAll((els) =>
+  const cardOpacities = await page.locator('#papers article').evaluateAll((els) =>
     els.map((el) => Number(getComputedStyle(el).opacity)),
   );
-  const cardsVisible = cardOpacities.length === 3 && cardOpacities.every((o) => o > 0.95);
-  console.log(`${cardsVisible ? 'PASS' : 'FAIL'} — ${tag}: edition cards revealed on scroll :: ${JSON.stringify(cardOpacities)}`);
-  if (!cardsVisible) fails.push(`${tag} cards`);
-  await page.screenshot({ path: path.join(SHOTS, `scroll-${tag}-editions.png`) });
+  const cardsVisible = cardOpacities.length === 1 && cardOpacities.every((o) => o > 0.95);
+  console.log(`${cardsVisible ? 'PASS' : 'FAIL'} — ${tag}: paper card revealed on scroll :: ${JSON.stringify(cardOpacities)}`);
+  if (!cardsVisible) fails.push(`${tag} card`);
+  await page.screenshot({ path: path.join(SHOTS, `scroll-${tag}-papers.png`) });
 
   // Scroll to how-it-works (last section before footer)
   await page.locator('footer').scrollIntoViewIfNeeded();
   await page.waitForTimeout(900);
-  // the 4 step cards are the motion.divs with .card-soft in the last section
   const stepOpacities = await page
     .locator('section:last-of-type .card-soft')
     .evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).opacity)));

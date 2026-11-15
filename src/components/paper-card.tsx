@@ -4,19 +4,19 @@ import { useTranslation } from 'react-i18next';
 
 import { LiquidButton } from '@/components/animate-ui/buttons/liquid';
 import { SUBJECTS } from '@/data/subjects';
-import type { Edition, Lang } from '@/data/types';
+import type { Lang, Paper } from '@/data/types';
 import { fmtInt, ordinalEn, pick } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { subjectColor } from './subject-icon';
 
-export function EditionCard({
-  edition,
+export function PaperCard({
+  paper,
   lang,
   active,
   onStart,
   onResume,
 }: {
-  edition: Edition;
+  paper: Paper;
   lang: Lang;
   active: boolean;
   onStart: (id: string) => void;
@@ -24,9 +24,9 @@ export function EditionCard({
 }) {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
-  const presentIds = new Set(edition.questions.map((q) => q.subject));
+  const presentIds = new Set(paper.questions.map((q) => q.subject));
   const present = SUBJECTS.filter((s) => presentIds.has(s.id));
-  const number = lang === 'bn' ? fmtInt(edition.ordinal, lang) : ordinalEn(edition.ordinal);
+  const number = lang === 'bn' ? fmtInt(paper.ordinal, lang) : ordinalEn(paper.ordinal);
 
   return (
     <motion.article
@@ -47,17 +47,17 @@ export function EditionCard({
         aria-hidden="true"
         className="pointer-events-none absolute -top-4 right-2 font-display text-[7rem] leading-none font-bold text-brand-500/8 transition-colors group-hover:text-brand-500/12"
       >
-        {edition.ordinal}
+        {paper.ordinal}
       </span>
 
       <div className="relative flex items-center gap-2">
         <span className="h-6 w-1 rounded-full bg-primary" />
         <h3 className="font-display text-2xl font-bold text-foreground">
-          {lang === 'bn' ? pick(edition.label, lang) : `${number} BCS`}
+          {lang === 'bn' ? pick(paper.label, lang) : `${number} BCS`}
         </h3>
       </div>
       <p className="relative mt-1 text-sm text-muted-foreground">
-        {pick(edition.tagline, lang)}
+        {t('paper.hint')}
       </p>
 
       <div className="relative mt-4 flex items-center gap-1.5">
@@ -74,7 +74,7 @@ export function EditionCard({
       <div className="relative mt-5 flex items-center gap-4 text-sm text-muted-foreground">
         <span>
           <span className="font-semibold text-foreground">
-            {fmtInt(edition.questions.length, lang)}
+            {fmtInt(paper.questions.length, lang)}
           </span>{' '}
           {t('common.questions')}
         </span>
@@ -85,7 +85,6 @@ export function EditionCard({
           </span>{' '}
           {t('home.statSubjects').toLowerCase()}
         </span>
-        <span className="ml-auto text-xs">{pick(edition.held, lang)}</span>
       </div>
 
       <div className="relative mt-6">
@@ -95,14 +94,14 @@ export function EditionCard({
             className="h-11 w-full justify-center gap-2 rounded-full border border-brand-300 px-5 text-sm font-semibold text-brand-600 hover:text-white [--liquid-button-background-color:var(--color-brand-50)] [--liquid-button-color:var(--color-brand-500)]"
           >
             <PlayCircle className="size-4" strokeWidth={2.2} />
-            {t('edition.resume')}
+            {t('paper.resume')}
           </LiquidButton>
         ) : (
           <LiquidButton
-            onClick={() => onStart(edition.id)}
+            onClick={() => onStart(paper.id)}
             className="h-11 w-full justify-center gap-2 rounded-full px-5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(37,99,235,0.6)] hover:text-white [--liquid-button-background-color:var(--color-brand-500)] [--liquid-button-color:var(--color-brand-400)]"
           >
-            {t('edition.start')}
+            {t('paper.start')}
             <ArrowRight className="size-4" strokeWidth={2.4} />
           </LiquidButton>
         )}

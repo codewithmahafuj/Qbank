@@ -1,4 +1,4 @@
-import type { Lang, Localized, LocalizedList } from '@/data/types';
+import type { Lang, Localized } from '@/data/types';
 
 const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 
@@ -35,11 +35,7 @@ export function pick(field: Localized, lang: Lang): string {
   return field[lang] ?? field.en;
 }
 
-export function pickList(field: LocalizedList, lang: Lang): string[] {
-  return field[lang] ?? field.en;
-}
-
-/** Ordinal label suffix for English edition numbers (45 → 45th). */
+/** Ordinal label suffix for English paper numbers (50 → 50th). */
 export function ordinalEn(n: number): string {
   const s = ['th', 'st', 'nd', 'rd'];
   const v = n % 100;

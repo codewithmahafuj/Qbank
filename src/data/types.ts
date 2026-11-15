@@ -1,7 +1,6 @@
 export type Lang = 'en' | 'bn';
 
 export type Localized = Record<Lang, string>;
-export type LocalizedList = Record<Lang, string[]>;
 
 export type SubjectId =
   | 'ETHICS-VALUES-GOOD-GOVERNANCE'
@@ -22,8 +21,6 @@ export type SubjectId =
   | 'Pathology'
   | 'Medicine';
 
-export type Difficulty = 'easy' | 'medium' | 'hard';
-
 export interface Subject {
   id: SubjectId;
   label: Localized;
@@ -35,24 +32,31 @@ export interface Subject {
   color: string;
 }
 
+/**
+ * A question exactly as printed in its source paper. Content fields are
+ * sanitized single-language HTML (MathML, tables and embedded images kept);
+ * the `*Text` twins are plain-text projections for search and aria-labels.
+ * Only UI chrome is translated — never these fields.
+ */
 export interface Question {
   id: string;
+  /** question number as printed in the paper */
+  number: number;
   subject: SubjectId;
-  difficulty: Difficulty;
-  prompt: Localized;
-  /** four aligned options (en[i] ↔ bn[i]) */
-  options: LocalizedList;
-  /** index of the correct option, 0–3 */
-  answer: number;
-  explanation: Localized;
+  /** index of the correct option; null when the paper lists no single key */
+  answer: number | null;
+  prompt: string;
+  promptText: string;
+  /** four options, aligned with `optionsText` */
+  options: string[];
+  optionsText: string[];
+  explanation: string;
+  explanationText: string;
 }
 
-export interface Edition {
+export interface Paper {
   id: string;
   ordinal: number;
-  year: number;
   label: Localized;
-  tagline: Localized;
-  held: Localized;
   questions: Question[];
 }

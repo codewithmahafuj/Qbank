@@ -3,8 +3,9 @@ import { Check, X } from 'lucide-react';
 
 import type { Lang } from '@/data/types';
 import { cn } from '@/lib/utils';
+import { RichText } from './rich-text';
 
-export type OptionState = 'idle' | 'correct' | 'incorrect' | 'reveal' | 'muted';
+export type OptionState = 'idle' | 'correct' | 'incorrect' | 'reveal' | 'muted' | 'chosen';
 
 const EN_LETTERS = ['A', 'B', 'C', 'D'];
 const BN_LETTERS = ['ক', 'খ', 'গ', 'ঘ'];
@@ -15,6 +16,7 @@ const CARD: Record<OptionState, string> = {
   incorrect: 'border-flag-red bg-flag-red/12 text-paper-ink',
   reveal: 'border-success border-dashed bg-success/10 text-paper-ink',
   muted: 'border-paper-200 bg-paper-100/70 text-paper-muted opacity-70',
+  chosen: 'border-brand-500 bg-brand-50 text-paper-ink',
 };
 
 const BADGE: Record<OptionState, string> = {
@@ -23,18 +25,23 @@ const BADGE: Record<OptionState, string> = {
   incorrect: 'bg-flag-red text-white',
   reveal: 'bg-success/20 text-success',
   muted: 'bg-paper-ink/10 text-paper-muted',
+  chosen: 'bg-brand-500 text-white',
 };
 
 export function OptionCard({
   index,
   text,
+  label,
   lang,
   state,
   disabled,
   onSelect,
 }: {
   index: number;
+  /** option HTML as printed in the paper */
   text: string;
+  /** plain-text projection for the accessible name */
+  label: string;
   lang: Lang;
   state: OptionState;
   disabled?: boolean;
@@ -51,7 +58,7 @@ export function OptionCard({
       type="button"
       layout={!reduce}
       disabled={!interactive}
-      aria-label={`${letter}. ${text}`}
+      aria-label={`${letter}. ${label}`}
       onClick={() => interactive && onSelect(index)}
       whileHover={interactive && !reduce ? { y: -2 } : undefined}
       whileTap={interactive && !reduce ? { scale: 0.985 } : undefined}
@@ -70,9 +77,11 @@ export function OptionCard({
       >
         {letter}
       </span>
-      <span className="flex-1 text-[15px] leading-snug font-medium sm:text-base">
-        {text}
-      </span>
+      <RichText
+        as="span"
+        html={text}
+        className="flex-1 text-[15px] leading-snug font-medium sm:text-base"
+      />
       <AnimatePresence mode="wait" initial={false}>
         {showCheck && (
           <motion.span

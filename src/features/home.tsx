@@ -18,15 +18,15 @@ import { useTranslation } from 'react-i18next';
 import { LiquidButton } from '@/components/animate-ui/buttons/liquid';
 import { TopographyBackground } from '@/components/animate-ui/backgrounds/topography';
 import { AnimatedNumber } from '@/components/animated-number';
-import { EditionCard } from '@/components/edition-card';
-import { EDITIONS, getEdition } from '@/data/editions';
+import { PaperCard } from '@/components/paper-card';
+import { PAPERS, getPaper } from '@/data/papers';
 import { SUBJECTS } from '@/data/subjects';
 import { useLanguage } from '@/i18n';
 import { buttonStyles } from '@/lib/button-styles';
 import { fmtInt, pick } from '@/lib/format';
 import { selectStats, useSession } from '@/store/session';
 
-const TOTAL_QUESTIONS = EDITIONS.reduce((n, e) => n + e.questions.length, 0);
+const TOTAL_QUESTIONS = PAPERS.reduce((n, p) => n + p.questions.length, 0);
 
 function HeroStat({
   value,
@@ -61,21 +61,21 @@ export function Home() {
   const reduce = useReducedMotion();
 
   const status = useSession((s) => s.status);
-  const editionId = useSession((s) => s.editionId);
+  const paperId = useSession((s) => s.paperId);
   const start = useSession((s) => s.start);
   const reset = useSession((s) => s.reset);
   const stats = useSession(useShallow(selectStats));
-  const resumeEdition = getEdition(editionId);
-  const showResume = status === 'active' && resumeEdition;
+  const resumePaper = getPaper(paperId);
+  const showResume = status === 'active' && resumePaper;
   const resumePct = stats.total ? Math.round((stats.answered / stats.total) * 100) : 0;
 
-  const startEdition = (id: string) => {
+  const startPaper = (id: string) => {
     start(id);
     navigate('/practice');
   };
 
-  const scrollToEditions = () =>
-    document.getElementById('editions')?.scrollIntoView({ behavior: 'smooth' });
+  const scrollToPapers = () =>
+    document.getElementById('papers')?.scrollIntoView({ behavior: 'smooth' });
 
   const steps = [
     { icon: BookOpen, title: t('home.step1Title'), body: t('home.step1Body') },
@@ -115,7 +115,7 @@ export function Home() {
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <LiquidButton
-                onClick={scrollToEditions}
+                onClick={scrollToPapers}
                 className="h-12 gap-2 rounded-full px-7 text-base font-semibold text-white shadow-[0_14px_32px_-12px_rgba(37,99,235,0.65)] hover:text-white [--liquid-button-background-color:var(--color-brand-500)] [--liquid-button-color:var(--color-brand-400)]"
               >
                 {t('home.cta')}
@@ -124,7 +124,7 @@ export function Home() {
             </div>
 
             <div className="mt-10 flex flex-wrap gap-x-8 gap-y-4">
-              <HeroStat value={EDITIONS.length} label={t('home.statEditions')} icon={Library} lang={lang} />
+              <HeroStat value={PAPERS.length} label={t('home.statPapers')} icon={Library} lang={lang} />
               <HeroStat value={TOTAL_QUESTIONS} label={t('home.statQuestions')} icon={Layers} lang={lang} />
               <HeroStat value={SUBJECTS.length} label={t('home.statSubjects')} icon={BookOpen} lang={lang} />
             </div>
@@ -149,7 +149,7 @@ export function Home() {
                   {t('home.resumeTitle')}
                 </div>
                 <div className="truncate text-sm text-white/60">
-                  {pick(resumeEdition.label, lang)} ·{' '}
+                  {pick(resumePaper.label, lang)} ·{' '}
                   {t('home.resumeProgress', {
                     done: fmtInt(stats.answered, lang),
                     total: fmtInt(stats.total, lang),
@@ -192,26 +192,26 @@ export function Home() {
         </motion.div>
       )}
 
-      {/* EDITIONS */}
-      <section id="editions" className="scroll-mt-32 pt-14 lg:scroll-mt-24">
+      {/* PAPERS */}
+      <section id="papers" className="scroll-mt-32 pt-14 lg:scroll-mt-24">
         <div className="flex items-end justify-between gap-4">
           <div>
             <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
-              {t('home.editionsTitle')}
+              {t('home.papersTitle')}
             </h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              {t('home.editionsSubtitle')}
+              {t('home.papersSubtitle')}
             </p>
           </div>
         </div>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-          {EDITIONS.map((edition) => (
-            <EditionCard
-              key={edition.id}
-              edition={edition}
+          {PAPERS.map((paper) => (
+            <PaperCard
+              key={paper.id}
+              paper={paper}
               lang={lang}
-              active={status !== 'idle' && editionId === edition.id}
-              onStart={startEdition}
+              active={status !== 'idle' && paperId === paper.id}
+              onStart={startPaper}
               onResume={() => navigate('/practice')}
             />
           ))}
